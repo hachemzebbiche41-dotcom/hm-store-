@@ -76,3 +76,4 @@ main{padding:12px 16px}
 body.tg .order{display:none}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
+.meta b,.feat b,#s-name,.plan .meta b{unicode-bidi:plaintext}
