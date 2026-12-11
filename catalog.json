@@ -3,5 +3,409 @@
  "brand": "H&M Store",
  "currency": "DZD",
  "bot": "Ham_store_bot",
- "categories": []
+ "categories": [
+  {
+   "id": 15,
+   "name": "الترفيه",
+   "emoji": "🎬",
+   "products": [
+    {
+     "id": 1,
+     "name": "CapCut Pro",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 9,
+     "name": "Telegram Premium",
+     "desc": "3 / 6 / 12 months",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 5,
+       "name": "Gift - 3 Months",
+       "days": 90,
+       "price": "4000",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 6,
+       "name": "Gift - 6 Months",
+       "days": 180,
+       "price": "5000",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 7,
+       "name": "Gift - 12 Months",
+       "days": 365,
+       "price": "7500",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Netflix Premium",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 1,
+       "name": "1 Profile - 1 Month",
+       "days": 30,
+       "price": "1000",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 2,
+       "name": "1 Profile - 3 Months",
+       "days": 90,
+       "price": "2500",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 3,
+       "name": "Full Account (5 Profiles) - 1 Month",
+       "days": 30,
+       "price": "3200",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 4,
+       "name": "Full Account (5 Profiles) - 3 Months",
+       "days": 90,
+       "price": "9000",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Spotify Premium",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 8,
+       "name": "3 Months",
+       "days": 90,
+       "price": "1200",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "name": "Snapchat+",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 9,
+       "name": "iPhone - 1 Month",
+       "days": 30,
+       "price": "710",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 10,
+       "name": "iPhone - 1 Year",
+       "days": 365,
+       "price": "2200",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 11,
+       "name": "All Devices Gift Card - 3 Months",
+       "days": 90,
+       "price": "1700",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 12,
+       "name": "All Devices Gift Card - 6 Months",
+       "days": 180,
+       "price": "2200",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Crunchyroll",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 13,
+       "name": "1 Month",
+       "days": 30,
+       "price": "700",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 14,
+       "name": "3 Months",
+       "days": 90,
+       "price": "1600",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "name": "Prime Video",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 15,
+       "name": "1 Month",
+       "days": 30,
+       "price": "500",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 16,
+       "name": "6 Months",
+       "days": 180,
+       "price": "1000",
+       "old": null,
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "الذكاء الاصطناعي",
+   "emoji": "🤖",
+   "products": [
+    {
+     "id": 2,
+     "name": "ChatGPT Go / Plus",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 17,
+       "name": "ChatGPT Go - 1 Month",
+       "days": 30,
+       "price": "2500",
+       "old": null,
+       "ok": true
+      },
+      {
+       "id": 18,
+       "name": "ChatGPT Plus - 1 Month",
+       "days": 30,
+       "price": "5800",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "name": "Notion Business",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": [
+      {
+       "id": 19,
+       "name": "3 Months",
+       "days": 90,
+       "price": "1200",
+       "old": null,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Manus Pro",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 5,
+     "name": "Runway Pro",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 6,
+     "name": "Replit Core",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 11,
+     "name": "Claude Pro",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 17,
+     "name": "Canva Pro",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "VPN",
+   "emoji": "🛡",
+   "products": [
+    {
+     "id": 7,
+     "name": "NordVPN",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "التعليم",
+   "emoji": "📚",
+   "products": [
+    {
+     "id": 8,
+     "name": "Figma Pro (EDU)",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 16,
+     "name": "Duolingo",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "شحن الألعاب",
+   "emoji": "🎮",
+   "products": [
+    {
+     "id": 18,
+     "name": "Free Fire 💎",
+     "desc": "",
+     "featured": false,
+     "input": "Player ID",
+     "plans": []
+    },
+    {
+     "id": 19,
+     "name": "PUBG Mobile UC",
+     "desc": "",
+     "featured": false,
+     "input": "Player ID",
+     "plans": []
+    },
+    {
+     "id": 20,
+     "name": "Call of Duty Mobile CP",
+     "desc": "",
+     "featured": false,
+     "input": "Player ID",
+     "plans": []
+    },
+    {
+     "id": 21,
+     "name": "eFootball Coins",
+     "desc": "",
+     "featured": false,
+     "input": "Player ID",
+     "plans": []
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name": "بطاقات الهدايا",
+   "emoji": "🎁",
+   "products": [
+    {
+     "id": 22,
+     "name": "Google Play Gift Card",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 23,
+     "name": "App Store & iTunes Gift Card",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 24,
+     "name": "PlayStation Store Gift Card",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    },
+    {
+     "id": 25,
+     "name": "Steam Gift Card",
+     "desc": "",
+     "featured": false,
+     "input": "",
+     "plans": []
+    }
+   ]
+  }
+ ],
+ "updated": "2026-12-11T03:02:38+00:00"
 }

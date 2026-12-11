@@ -166,6 +166,9 @@
       const r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
+      // products without any plan yet are hidden; empty categories disappear with them
+      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {
+        products: (c.products || []).filter((p) => (p.plans || []).length)})).filter((c) => c.products.length);
     } catch (e) {
       $("empty").hidden = false; $("empty").textContent = L("load"); return;
     }
