@@ -77,3 +77,25 @@ body.tg .order{display:none}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 .meta b,.feat b,#s-name,.plan .meta b{unicode-bidi:plaintext}
+
+/* --- normal website (outside Telegram) --- */
+body.tg .web-only{display:none!important}
+.brand h1{flex:1}
+.tglink{flex:none;text-decoration:none;font-weight:700;font-size:13px;padding:8px 14px;border-radius:999px;
+  background:#2aabee;color:#fff}
+.how{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-top:18px}
+.how h3{margin:0 0 8px;font-size:15px}
+.how ol{margin:0;padding-inline-start:20px;color:color-mix(in srgb,var(--text) 85%,var(--muted))}
+.how li{margin:4px 0}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 20px}
+.foot a{color:var(--accent)}
+@media (min-width:640px){
+  .top,main,.foot{max-width:640px;margin-inline:auto}
+  .top{border-radius:0 0 18px 18px}
+  .sheet-card{max-width:560px;margin-inline:auto;border-radius:22px;bottom:24px}
+}
+[dir=rtl] .meta b,[dir=rtl] .feat b,[dir=rtl] #s-name{text-align:right}
+.plan .meta{min-width:0}
+.plan .meta b{white-space:normal;overflow:visible;word-break:break-word}
+.plan .price{flex:none}
+html,body{overflow-x:hidden}

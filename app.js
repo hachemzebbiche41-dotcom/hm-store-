@@ -9,22 +9,25 @@
          order: "اطلب الآن", out: "غير متوفر", none: "لا توجد نتائج", load: "تعذّر تحميل المتجر. أعد المحاولة.",
          pick: "اختر خطة أولاً", noplans: "لا توجد خطط متاحة حالياً لهذا المنتج.",
          note: "بعد الطلب يرجع البوت يعرض السعر النهائي وطرق الدفع. التسليم عادةً خلال ساعة بعد تأكيد الدفع.",
-         input: "سيطلب منك البوت: {x}", life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", hot: "عرض"},
+         input: "سيطلب منك البوت: {x}", life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", hot: "عرض",
+         orderTg: "اطلب عبر تيليغرام", howT: "كيفاش نطلب؟", how: ["اختار المنتج والخطة.", "اضغط «اطلب عبر تيليغرام»، يتحل البوت بطلبك.", "ادفع وابعث الوصل في البوت.", "تستلم طلبك غالباً خلال ساعة."], foot: "الطلب والدفع عبر بوت تيليغرام"},
     fr: {search: "Rechercher un produit…", all: "Tout", featured: "⭐ Top", from: "à partir de", plans: "Choisissez une offre",
          order: "Commander", out: "Indisponible", none: "Aucun résultat", load: "Impossible de charger la boutique.",
          pick: "Choisissez d'abord une offre", noplans: "Aucune offre disponible pour ce produit.",
          note: "Après la commande, le bot affiche le prix final et les moyens de paiement. Livraison en général sous 1 h après confirmation.",
-         input: "Le bot vous demandera : {x}", life: "À vie", d: "{n} jours", m: "{n} mois", y: "{n} an(s)", hot: "Promo"},
+         input: "Le bot vous demandera : {x}", life: "À vie", d: "{n} jours", m: "{n} mois", y: "{n} an(s)", hot: "Promo",
+         orderTg: "Commander sur Telegram", howT: "Comment commander ?", how: ["Choisissez le produit et l'offre.", "Appuyez sur « Commander sur Telegram » : le bot s'ouvre avec votre commande.", "Payez et envoyez le reçu dans le bot.", "Livraison en général sous 1 h."], foot: "Commande et paiement via le bot Telegram"},
     en: {search: "Search products…", all: "All", featured: "⭐ Top picks", from: "from", plans: "Choose a plan",
          order: "Order now", out: "Unavailable", none: "No results", load: "Couldn't load the store. Try again.",
          pick: "Pick a plan first", noplans: "No plans available for this product right now.",
          note: "After you order, the bot shows the final price and payment methods. Delivery is usually within 1 hour of payment.",
-         input: "The bot will ask for: {x}", life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", hot: "Deal"},
+         input: "The bot will ask for: {x}", life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", hot: "Deal",
+         orderTg: "Order on Telegram", howT: "How to order", how: ["Pick a product and a plan.", "Tap “Order on Telegram”: the bot opens with your order.", "Pay and send the receipt in the bot.", "Delivery is usually within 1 hour."], foot: "Ordering and payment through our Telegram bot"},
   };
   const userLang = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user &&
                     tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
   const lang = T[userLang] ? userLang : "ar";
-  const L = (k, v = {}) => T[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
+  const L = (k, v = {}) => String(T[lang][k]).replace(/\{(\w+)\}/g, (_, n) => v[n]);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
@@ -130,7 +133,7 @@
   }
 
   function updateOrder() {
-    const label = chosen ? `${L("order")} • ${money(chosen.price)}` : L("pick");
+    const label = chosen ? `${inTelegram ? L("order") : L("orderTg")} • ${money(chosen.price)}` : L("pick");
     const btn = $("s-order"); btn.textContent = label; btn.disabled = !chosen;
     if (inTelegram) {
       tg.MainButton.setParams({text: label, is_visible: !!open && !!(open.plans || []).some((x) => x.ok),
@@ -149,7 +152,7 @@
       if (link) { tg.openTelegramLink(link); tg.close(); }
       return;
     }
-    if (link) location.href = link;
+    if (link) window.open(link, "_blank", "noopener") || (location.href = link);
   }
 
   function haptic(kind) {
@@ -172,7 +175,14 @@
     } catch (e) {
       $("empty").hidden = false; $("empty").textContent = L("load"); return;
     }
-    document.title = data.brand || "Store"; $("brand").textContent = data.brand || "Store";
+    $("brand").textContent = data.brand || "Store";
+    if (data.bot) { const u = `https://t.me/${data.bot}`; $("tglink").href = u; $("foot-link").href = u;
+      $("foot-link").textContent = "@" + data.bot; }
+    if (!inTelegram) {
+      $("how-title").textContent = L("howT");
+      T[lang].how.forEach((x) => $("how-steps").append(el("li", "", x)));
+      $("how").hidden = false; $("foot-text").textContent = L("foot");
+    }
     renderChips(); renderList();
     const want = Number((params.get("p") || "").replace(/\D/g, ""));  // ?p=<product id> opens that product
     const hit = want && allProducts().find((x) => x.id === want);
