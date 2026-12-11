@@ -10,19 +10,22 @@
          pick: "اختر خطة أولاً", noplans: "لا توجد خطط متاحة حالياً لهذا المنتج.",
          note: "بعد الطلب يرجع البوت يعرض السعر النهائي وطرق الدفع. التسليم عادةً خلال ساعة بعد تأكيد الدفع.",
          input: "سيطلب منك البوت: {x}", life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", hot: "عرض",
-         orderTg: "اطلب عبر تيليغرام", howT: "كيفاش نطلب؟", how: ["اختار المنتج والخطة.", "اضغط «اطلب عبر تيليغرام»، يتحل البوت بطلبك.", "ادفع وابعث الوصل في البوت.", "تستلم طلبك غالباً خلال ساعة."], foot: "الطلب والدفع عبر بوت تيليغرام"},
+         orderTg: "اطلب عبر تيليغرام", howT: "كيفاش نطلب؟", how: ["اختار المنتج والخطة.", "اضغط «اطلب عبر تيليغرام»، يتحل البوت بطلبك.", "ادفع وابعث الوصل في البوت.", "تستلم طلبك غالباً خلال ساعة."], foot: "الطلب والدفع عبر بوت تيليغرام",
+         noteWeb: "تدفع وترفع الوصل في الموقع، والتسليم عادةً خلال ساعة بعد تأكيد الدفع.", howWeb: ["اختار المنتج والخطة واضغط «اطلب الآن».", "اكتب اسمك ورقمك واختار طريقة الدفع.", "ادفع وارفع صورة الوصل.", "تابع طلبك من «طلباتي»، والحساب يبانلك هنا كي يتسلم (غالباً خلال ساعة)."], footWeb: "تحتاج مساعدة؟ راسلنا"},
     fr: {search: "Rechercher un produit…", all: "Tout", featured: "⭐ Top", from: "à partir de", plans: "Choisissez une offre",
          order: "Commander", out: "Indisponible", none: "Aucun résultat", load: "Impossible de charger la boutique.",
          pick: "Choisissez d'abord une offre", noplans: "Aucune offre disponible pour ce produit.",
          note: "Après la commande, le bot affiche le prix final et les moyens de paiement. Livraison en général sous 1 h après confirmation.",
          input: "Le bot vous demandera : {x}", life: "À vie", d: "{n} jours", m: "{n} mois", y: "{n} an(s)", hot: "Promo",
-         orderTg: "Commander sur Telegram", howT: "Comment commander ?", how: ["Choisissez le produit et l'offre.", "Appuyez sur « Commander sur Telegram » : le bot s'ouvre avec votre commande.", "Payez et envoyez le reçu dans le bot.", "Livraison en général sous 1 h."], foot: "Commande et paiement via le bot Telegram"},
+         orderTg: "Commander sur Telegram", howT: "Comment commander ?", how: ["Choisissez le produit et l'offre.", "Appuyez sur « Commander sur Telegram » : le bot s'ouvre avec votre commande.", "Payez et envoyez le reçu dans le bot.", "Livraison en général sous 1 h."], foot: "Commande et paiement via le bot Telegram",
+         noteWeb: "Vous payez et envoyez le reçu sur le site. Livraison en général sous 1 h après confirmation.", howWeb: ["Choisissez le produit et l'offre, puis « Commander ».", "Indiquez votre nom, votre numéro et le moyen de paiement.", "Payez et envoyez la photo du reçu.", "Suivez la commande dans « Mes commandes » : l'accès s'affiche à la livraison (souvent sous 1 h)."], footWeb: "Besoin d'aide ? Écrivez-nous"},
     en: {search: "Search products…", all: "All", featured: "⭐ Top picks", from: "from", plans: "Choose a plan",
          order: "Order now", out: "Unavailable", none: "No results", load: "Couldn't load the store. Try again.",
          pick: "Pick a plan first", noplans: "No plans available for this product right now.",
          note: "After you order, the bot shows the final price and payment methods. Delivery is usually within 1 hour of payment.",
          input: "The bot will ask for: {x}", life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", hot: "Deal",
-         orderTg: "Order on Telegram", howT: "How to order", how: ["Pick a product and a plan.", "Tap “Order on Telegram”: the bot opens with your order.", "Pay and send the receipt in the bot.", "Delivery is usually within 1 hour."], foot: "Ordering and payment through our Telegram bot"},
+         orderTg: "Order on Telegram", howT: "How to order", how: ["Pick a product and a plan.", "Tap “Order on Telegram”: the bot opens with your order.", "Pay and send the receipt in the bot.", "Delivery is usually within 1 hour."], foot: "Ordering and payment through our Telegram bot",
+         noteWeb: "You pay and upload the receipt here. Delivery is usually within 1 hour of confirmation.", howWeb: ["Pick a product and plan, then tap “Order now”.", "Enter your name, phone number and payment method.", "Pay and upload a photo of the receipt.", "Follow it in “My orders”: your access shows up there once delivered (usually within 1 hour)."], footWeb: "Need help? Message us"},
   };
   const userLang = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user &&
                     tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
@@ -121,7 +124,7 @@
     });
     const first = p.plans.filter((x) => x.ok);
     if (first.length === 1) { chosen = first[0]; box.querySelectorAll(".plan")[p.plans.indexOf(chosen)].setAttribute("aria-checked", "true"); }
-    $("s-note").textContent = (p.input ? L("input", {x: p.input}) + "\n" : "") + L("note");
+    $("s-note").textContent = webShop() ? L("noteWeb") : (p.input ? L("input", {x: p.input}) + "\n" : "") + L("note");
     $("sheet").hidden = false;
     if (inTelegram) { tg.BackButton.show(); }
     updateOrder();
@@ -133,7 +136,7 @@
   }
 
   function updateOrder() {
-    const label = chosen ? `${inTelegram ? L("order") : L("orderTg")} • ${money(chosen.price)}` : L("pick");
+    const label = chosen ? `${inTelegram || webShop() ? L("order") : L("orderTg")} • ${money(chosen.price)}` : L("pick");
     const btn = $("s-order"); btn.textContent = label; btn.disabled = !chosen;
     if (inTelegram) {
       tg.MainButton.setParams({text: label, is_visible: !!open && !!(open.plans || []).some((x) => x.ok),
@@ -141,9 +144,12 @@
     }
   }
 
+  const webShop = () => !inTelegram && window.STORE_API && window.Shop && data && (data.methods || []).length;
+
   function submit() {
     if (!chosen) return;
     haptic("success");
+    if (webShop()) { const p = open, pl = chosen; closeSheet(); window.Shop.checkout(p, pl); return; }
     const payload = JSON.stringify({a: "order", plan: chosen.id});
     const link = data.bot ? `https://t.me/${data.bot}?start=plan_${chosen.id}` : null;
     if (inTelegram) {
@@ -166,7 +172,12 @@
 
   async function load() {
     try {
-      const r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
+      let r = null;
+      if (window.STORE_API) {  // full website: live catalog (with payment methods) from the API
+        try { r = await fetch(window.STORE_API + "/api/catalog", {cache: "no-store"}); } catch (_) { r = null; }
+        if (r && !r.ok) r = null;
+      }
+      if (!r) r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
       // products without any plan yet are hidden; empty categories disappear with them
@@ -178,10 +189,13 @@
     $("brand").textContent = data.brand || "Store";
     if (data.bot) { const u = `https://t.me/${data.bot}`; $("tglink").href = u; $("foot-link").href = u;
       $("foot-link").textContent = "@" + data.bot; }
+    window.Store = {data, lang, L, el, money, moneyEl, dur, inTelegram};
     if (!inTelegram) {
       $("how-title").textContent = L("howT");
-      T[lang].how.forEach((x) => $("how-steps").append(el("li", "", x)));
-      $("how").hidden = false; $("foot-text").textContent = L("foot");
+      (webShop() ? T[lang].howWeb : T[lang].how).forEach((x) => $("how-steps").append(el("li", "", x)));
+      if (webShop()) $("foot-text").dataset.web = "1";
+      if (window.Shop) window.Shop.init();
+      $("how").hidden = false; $("foot-text").textContent = webShop() ? L("footWeb") : L("foot");
     }
     renderChips(); renderList();
     const want = Number((params.get("p") || "").replace(/\D/g, ""));  // ?p=<product id> opens that product

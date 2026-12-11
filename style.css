@@ -99,3 +99,60 @@ body.tg .web-only{display:none!important}
 .plan .meta b{white-space:normal;overflow:visible;word-break:break-word}
 .plan .price{flex:none}
 html,body{overflow-x:hidden}
+
+/* --- full website: checkout + order pages --- */
+.tglink.ghost{background:var(--card);color:var(--text);border:1px solid var(--sep);cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.brand{gap:8px}
+body.noscroll{overflow:hidden}
+.page{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;animation:fade .15s}
+.page-bar{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg);
+  border-bottom:1px solid var(--sep);z-index:2}
+.page-bar h2{margin:0;font-size:17px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:0;background:var(--card);color:var(--text);font-size:24px;
+  line-height:1;cursor:pointer}
+[dir=rtl] .icon-btn{transform:scaleX(-1)}
+.page-body{padding:16px;max-width:640px;margin:0 auto;display:grid;gap:14px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.summary{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:14px}
+.form{display:grid;gap:12px}
+.field{display:grid;gap:6px}
+.flabel{font-size:13px;color:var(--muted);font-weight:700}
+.fhint{color:var(--muted);font-size:12px}
+.field input{height:46px;border-radius:12px;border:1.5px solid var(--sep);background:var(--card);color:var(--text);
+  padding:0 12px;font:inherit;outline:0;width:100%}
+.field input[type=file]{padding:10px 12px;height:auto}
+.field input:focus{border-color:var(--accent)}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+.err{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad);border-radius:12px;padding:10px 12px;margin:0;font-size:14px}
+.order:disabled{opacity:.6}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;text-align:center;font-size:12px;color:var(--muted);padding-top:30px;position:relative}
+.steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;
+  border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--sep);font-weight:800;color:var(--muted)}
+.steps li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#06210f}
+.steps li.now::before{border-color:var(--accent);color:var(--accent)}
+.steps li.done,.steps li.now{color:var(--text)}
+.status{margin:0;text-align:center;font-weight:800;font-size:16px}
+.st-delivered{color:var(--ok)}.st-rejected,.st-cancelled{color:var(--bad)}.st-submitted,.st-confirmed{color:var(--accent)}
+.center{text-align:center}
+.alt{margin:-6px 0 0;text-align:end;color:var(--muted);font-size:13px}
+.paybox,.delivery,.linkbox{background:var(--card);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
+.paybox h3,.delivery h3{margin:0;font-size:16px}
+.paybox .muted{margin:0}
+.details{display:grid;gap:8px}
+.drow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg2);border-radius:12px;padding:10px 12px}
+.dlabel{color:var(--muted);font-size:13px;flex:1;min-width:90px}
+.dval{font-weight:800;word-break:break-all}
+.copy{border:0;border-radius:10px;padding:6px 12px;background:color-mix(in srgb,var(--accent) 20%,transparent);
+  color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.instr{white-space:pre-line;margin:0;font-size:14px}
+.delivery pre{margin:0;white-space:pre-wrap;word-break:break-word;background:var(--bg2);border-radius:12px;padding:12px;
+  font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;user-select:all}
+.delivery{border:1.5px solid var(--ok)}
+.linkbox small{color:var(--muted)}
+.linkbox .copy{justify-self:start}
+.note-box{background:var(--card);border-radius:12px;padding:12px;margin:0}
+.ghost-btn{background:transparent;border:1.5px solid var(--sep);color:var(--muted);border-radius:12px;height:44px;font:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:50}
+.meta small,.summary small,.drow .dlabel{unicode-bidi:plaintext}
+[dir=rtl] .meta small{text-align:right}

@@ -21,6 +21,7 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo">🛍️</span><h1 id="brand">…</h1>
+    <button id="myorders" class="tglink ghost web-only" type="button" hidden></button>
     <a id="tglink" class="tglink web-only" href="https://t.me/Ham_store_bot" target="_blank" rel="noopener">Telegram</a></div>
   <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" autocomplete="off"></label>
   <nav id="cats" class="chips" aria-label="categories"></nav>
@@ -48,6 +49,14 @@
     <button id="s-order" class="order" disabled></button>
   </div>
 </div>
+<div id="page" class="page" hidden>
+  <div class="page-bar"><button id="page-back" class="icon-btn" type="button" aria-label="back">‹</button>
+    <h2 id="page-title"></h2></div>
+  <div id="page-body" class="page-body"></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="config.js"></script>
 <script src="app.js"></script>
+<script src="shop.js"></script>
 </body>
 </html>
