@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوحة التحكم — H&amp;M Store</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css?v=18">
+<style>
+.adm{max-width:1100px;margin:0 auto;padding:16px}
+.adm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.adm-top h1{font-size:20px;margin:0;flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#111;border-color:transparent;font-weight:800}
+.tabs .n{display:inline-block;min-width:18px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:#0006;font-size:12px}
+.tabs button.on .n{background:#0002}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.row-i{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;text-align:start;color:inherit;font:inherit;width:100%}
+.row-i:hover,.row-i.sel{border-color:var(--accent)}
+.row-i small{color:var(--muted)}
+.rlist{display:grid;gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}
+.kv span{color:var(--muted)}.kv>*{justify-self:start}
+.receipt{max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0;background:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn.red{background:#3a1717;color:#ff8a8a;box-shadow:none;border:1px solid #6b2a2a}
+.btn.green{background:linear-gradient(135deg,#2bd47d,#16a35c);color:#06210f}
+textarea.big{min-height:110px}
+.login{max-width:380px;margin:12vh auto}
+</style>
+</head>
+<body>
+<main id="app" class="adm"></main>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js?v=18"></script>
+<script src="admin.js?v=18"></script>
+</body>
+</html>

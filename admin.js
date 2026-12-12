@@ -1,0 +1,175 @@
+/* H&M Store — admin panel (v1.8). Talks to the Worker with a 12 h panel session; no secret is stored in this file. */
+(() => {
+  "use strict";
+  const API = String(window.STORE_API || "").replace(/\/+$/, "");
+  const app = document.getElementById("app");
+  const KEY = "hm_panel_v1";
+  let tok = sessionStorage.getItem(KEY) || "";
+  let tab = "orders", filter = "submitted", sel = null, timer = null;
+
+  const h = (tag, attrs, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "class") el.className = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return el;
+  };
+  const toast = (t) => { const x = document.getElementById("toast"); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (x.hidden = true), 2600); };
+  const money = (a) => `${Number(a).toLocaleString("en-US")} DZD`;
+  const when = (s) => { try { return new Date(s).toLocaleString("ar-DZ", {dateStyle: "short", timeStyle: "short"}); } catch (_) { return s; } };
+
+  const ST = {pending_payment: "بانتظار الدفع", submitted: "وصل جديد", confirmed: "مؤكد (لازم تسلّم)", delivered: "تم التسليم", rejected: "مرفوض", cancelled: "ملغى"};
+  const TK = {open: "مفتوحة", answered: "تم الرد", closed: "مغلقة"};
+  const ERR = {bad_password: "كلمة السر غالطة", too_many_attempts: "محاولات كثيرة، استنى 15 دقيقة", panel_disabled: "لوحة التحكم مازال ما تفعّلتش (ADMIN_PASSWORD)",
+    already_processed: "الطلب تبدّل من قبل، حدّث الصفحة", delivery_required: "اكتب معلومات الحساب", unauthorized: "انتهت الجلسة، ادخل من جديد"};
+
+  async function api(path, opt = {}) {
+    const headers = Object.assign({}, opt.headers || {}, tok ? {authorization: `Bearer ${tok}`} : {});
+    if (opt.body && typeof opt.body === "string") headers["content-type"] = "application/json";
+    const r = await fetch(API + path, Object.assign({}, opt, {headers}));
+    if (r.status === 401 && tok) { logout(); throw new Error("unauthorized"); }
+    if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.error || `http_${r.status}`); }
+    return (r.headers.get("content-type") || "").includes("json") ? r.json() : r.blob();
+  }
+  const errText = (e) => ERR[e.message] || e.message;
+  function logout() { tok = ""; sessionStorage.removeItem(KEY); clearInterval(timer); render(); }
+
+  // ------------------------------------------------------------------ login
+  function login() {
+    const pw = h("input", {type: "password", autocomplete: "current-password", dir: "ltr"});
+    const err = h("p", {class: "err", hidden: true});
+    const go = h("button", {class: "btn block", type: "submit"}, "دخول");
+    return h("div", {class: "login box"}, h("h1", {style: "margin:0 0 6px;font-size:22px"}, "🔐 لوحة التحكم"),
+      h("p", {class: "muted", style: "margin:0 0 14px"}, "H&M Store — الطلبات والمشاكل"),
+      h("form", {class: "form", onsubmit: async (e) => {
+        e.preventDefault(); err.hidden = true; go.disabled = true;
+        try { const r = await api("/api/panel/login", {method: "POST", body: JSON.stringify({password: pw.value})});
+          tok = r.token; sessionStorage.setItem(KEY, tok); render(); }
+        catch (x) { err.textContent = errText(x); err.hidden = false; go.disabled = false; }
+      }}, h("label", {class: "field"}, h("span", {class: "flabel"}, "كلمة السر"), pw), err, go));
+  }
+
+  // ------------------------------------------------------------------ shell
+  async function render() {
+    clearInterval(timer);
+    app.replaceChildren();
+    if (!API) { app.append(h("p", {class: "err"}, "STORE_API ماشي مضبوط في config.js")); return; }
+    if (!tok) { app.append(login()); return; }
+    const top = h("div", {class: "adm-top"}, h("h1", {}, "🛠️ لوحة التحكم"),
+      h("a", {class: "btn ghost", href: "./", target: "_blank", rel: "noopener"}, "🌐 الموقع"),
+      h("button", {class: "btn ghost", type: "button", onclick: logout}, "خروج"));
+    const main = h("div", {class: "tabs"},
+      h("button", {class: tab === "orders" ? "on" : "", onclick: () => { tab = "orders"; filter = "submitted"; sel = null; render(); }}, "🧾 الطلبات"),
+      h("button", {class: tab === "tickets" ? "on" : "", onclick: () => { tab = "tickets"; filter = "open"; sel = null; render(); }}, "🎫 المشاكل / التذاكر"));
+    const body = h("div", {}, h("p", {class: "muted"}, "…"));
+    app.append(top, main, body);
+    try { body.replaceWith(tab === "orders" ? await ordersView() : await ticketsView()); }
+    catch (e) { body.replaceChildren(h("p", {class: "err"}, errText(e))); }
+    timer = setInterval(() => { if (!document.querySelector("textarea:focus, input:focus")) render(); }, 30000);
+  }
+
+  function filters(list, counts) {
+    return h("div", {class: "tabs"}, list.map(([k, label]) => h("button", {class: filter === k ? "on" : "", onclick: () => { filter = k; sel = null; render(); }},
+      label, k && counts[k] ? h("span", {class: "n"}, counts[k]) : null)));
+  }
+
+  // ------------------------------------------------------------------ orders
+  async function ordersView() {
+    const r = await api(`/api/admin/orders?limit=100${filter ? `&status=${filter}` : ""}`);
+    const list = h("div", {class: "rlist"}, r.orders.length ? r.orders.map((o) => h("button", {class: "row-i" + (sel === o.code ? " sel" : ""), type: "button",
+      onclick: () => { sel = o.code; render(); }},
+      h("b", {}, `${o.product} — ${o.plan}`), h("span", {class: "pill " + o.status}, ST[o.status] || o.status),
+      h("small", {}, h("bdi", {}, o.code), ` • ${o.customer_name} • ${when(o.created_at)}`), h("b", {style: "color:var(--accent)"}, h("bdi", {dir: "ltr"}, money(o.amount)))))
+      : h("p", {class: "empty"}, "ما كاين حتى طلب هنا"));
+    const detail = h("div", {}, sel ? await orderDetail(sel) : h("div", {class: "box muted"}, "اختار طلب باش تشوف التفاصيل"));
+    return h("div", {}, filters([["submitted", "🆕 وصل جديد"], ["confirmed", "📦 لازم تسلّم"], ["pending_payment", "⏳ بانتظار الدفع"], ["delivered", "✅ مسلّمة"], ["", "الكل"]], r.counts),
+      h("div", {class: "grid2"}, list, detail));
+  }
+
+  async function orderDetail(code) {
+    const o = await api(`/api/admin/orders/${code}`);
+    const act = async (body, ok) => {
+      try { await api(`/api/admin/orders/${code}`, {method: "POST", body: JSON.stringify(body)}); toast(ok); render(); }
+      catch (e) { toast(errText(e)); }
+    };
+    const box = h("div", {class: "box"}, h("h3", {}, `طلب `, h("bdi", {}, o.code), " ", h("span", {class: "pill " + o.status}, ST[o.status])),
+      h("div", {class: "kv"},
+        h("span", {}, "المنتج"), h("b", {}, `${o.product} — ${o.plan}`),
+        h("span", {}, "المبلغ"), h("b", {}, h("bdi", {dir: "ltr"}, money(o.amount) + (o.alt_amount ? ` (≈ ${o.alt_amount} ${o.alt_currency})` : ""))),
+        h("span", {}, "الدفع"), h("span", {style: "color:var(--text)"}, o.method_name || o.method || "-"),
+        h("span", {}, "الزبون"), h("span", {style: "color:var(--text)"}, o.customer_name),
+        h("span", {}, "الهاتف"), h("bdi", {dir: "ltr"}, o.phone || "-"),
+        o.customer_input ? [h("span", {}, "معلومة"), h("bdi", {dir: "ltr"}, o.customer_input)] : null,
+        o.reference ? [h("span", {}, "المرجع"), h("bdi", {dir: "ltr"}, o.reference)] : null,
+        h("span", {}, "التاريخ"), h("span", {}, when(o.created_at))));
+    if (o.receipt) {
+      const slot = h("div", {}, h("p", {class: "muted"}, "…تحميل الوصل"));
+      box.append(slot);
+      api(`/api/admin/orders/${code}/receipt`).then((b) => {
+        const url = URL.createObjectURL(b);
+        slot.replaceChildren(b.type === "application/pdf" ? h("a", {class: "btn ghost", href: url, target: "_blank"}, "📄 افتح الوصل (PDF)")
+          : h("a", {href: url, target: "_blank"}, h("img", {class: "receipt", src: url, alt: "receipt"})));
+      }).catch(() => slot.replaceChildren(h("p", {class: "muted"}, "الوصل راهو في تيليغرام")));
+    }
+    const acts = h("div", {class: "acts"});
+    if (o.status === "submitted") acts.append(
+      h("button", {class: "btn green", type: "button", onclick: () => act({action: "confirm"}, "تأكد الطلب ✅")}, "✅ الدراهم وصلو — أكّد"),
+      h("button", {class: "btn red", type: "button", onclick: () => { const n = prompt("سبب الرفض (يشوفو الزبون):", "ما لقيناش الدفع"); if (n !== null) act({action: "reject", note: n}, "تم الرفض"); }}, "❌ رفض"));
+    if (o.status === "pending_payment") acts.append(
+      h("button", {class: "btn red", type: "button", onclick: () => { const n = prompt("سبب الرفض:", ""); if (n !== null) act({action: "reject", note: n}, "تم الرفض"); }}, "❌ رفض"));
+    box.append(acts);
+    if (o.status === "confirmed") {
+      const ta = h("textarea", {class: "big", dir: "ltr", placeholder: "Email: ...\nPassword: ...\nProfile: ..."});
+      box.append(h("form", {class: "form", style: "margin-top:12px", onsubmit: (e) => { e.preventDefault();
+        if (!ta.value.trim()) return toast(ERR.delivery_required);
+        act({action: "deliver", delivery: ta.value}, "تسلّم الطلب 🎉"); }},
+        h("label", {class: "field"}, h("span", {class: "flabel"}, "📦 معلومات الحساب (تبان للزبون في الموقع)"), ta),
+        h("button", {class: "btn block green", type: "submit"}, "إرسال للزبون")));
+    }
+    if (o.status === "delivered" && o.delivery) box.append(h("div", {class: "box delivery", style: "margin-top:12px"}, h("b", {}, "اللي تبعث:"), h("pre", {}, o.delivery)));
+    if (o.admin_note && o.status === "rejected") box.append(h("p", {class: "muted"}, `سبب الرفض: ${o.admin_note}`));
+    return box;
+  }
+
+  // ------------------------------------------------------------------ tickets
+  async function ticketsView() {
+    const r = await api(`/api/admin/tickets?limit=100${filter ? `&status=${filter}` : ""}`);
+    const list = h("div", {class: "rlist"}, r.tickets.length ? r.tickets.map((t) => h("button", {class: "row-i" + (sel === t.code ? " sel" : ""), type: "button",
+      onclick: () => { sel = t.code; render(); }},
+      h("b", {}, t.subject), h("span", {class: "pill " + t.status}, TK[t.status]),
+      h("small", {}, h("bdi", {}, t.code), ` • ${t.name} • ${when(t.updated_at)}`), t.order_code ? h("small", {}, h("bdi", {}, t.order_code)) : h("span")))
+      : h("p", {class: "empty"}, "ما كاين حتى مشكل 👌"));
+    const detail = h("div", {}, sel ? await ticketDetail(sel) : h("div", {class: "box muted"}, "اختار تذكرة باش تشوف المحادثة"));
+    return h("div", {}, filters([["open", "🔴 مفتوحة"], ["answered", "💬 تم الرد"], ["closed", "✔️ مغلقة"], ["", "الكل"]], r.counts),
+      h("div", {class: "grid2"}, list, detail));
+  }
+
+  async function ticketDetail(code) {
+    const t = await api(`/api/admin/tickets/${code}`);
+    const box = h("div", {class: "box"}, h("h3", {}, t.subject, " ", h("span", {class: "pill " + t.status}, TK[t.status])),
+      h("div", {class: "kv"}, h("span", {}, "الزبون"), h("span", {style: "color:var(--text)"}, t.name),
+        h("span", {}, "التواصل"), h("bdi", {dir: "ltr"}, t.contact),
+        t.order_code ? [h("span", {}, "الطلب"), h("a", {href: "#", style: "color:var(--accent)", onclick: (e) => { e.preventDefault(); tab = "orders"; filter = ""; sel = t.order_code; render(); }}, h("bdi", {}, t.order_code))] : null),
+      h("div", {class: "thread"}, t.messages.map((m) => h("div", {class: "msg " + (m.from === "admin" ? "me" : "them")}, m.body,
+        h("small", {}, (m.from === "admin" ? "🛡️ أنت • " : "👤 الزبون • ") + when(m.at))))));
+    if (t.status !== "closed") {
+      const ta = h("textarea", {class: "big", placeholder: "اكتب الرد…"});
+      box.append(h("form", {class: "form", style: "margin-top:12px", onsubmit: async (e) => {
+        e.preventDefault(); if (!ta.value.trim()) return;
+        try { await api(`/api/admin/tickets/${code}/reply`, {method: "POST", body: JSON.stringify({message: ta.value})}); toast("تبعث الرد ✅"); render(); }
+        catch (x) { toast(errText(x)); } }},
+        h("label", {class: "field"}, h("span", {class: "flabel"}, "الرد (يبان للزبون في الموقع)"), ta),
+        h("div", {class: "acts"}, h("button", {class: "btn", type: "submit"}, "إرسال الرد"),
+          h("button", {class: "btn ghost", type: "button", onclick: async () => {
+            try { await api(`/api/admin/tickets/${code}/close`, {method: "POST", body: "{}"}); toast("تسكّرت التذكرة"); render(); }
+            catch (x) { toast(errText(x)); } }}, "✔️ إغلاق التذكرة"))));
+    }
+    return box;
+  }
+
+  render();
+})();

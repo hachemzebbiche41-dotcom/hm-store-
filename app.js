@@ -1,218 +1,557 @@
-/* Store Mini App. A menu only: it sends a plan id back to the bot, which rebuilds the price and the order. */
+/* H&M Store website (v1.8): storefront, product pages, checkout, order tracking, support tickets.
+   Prices, plans and payment details come from the store API (published by the bot). The browser only sends ids and
+   the customer's own details; orders and tickets are remembered on this device with their secret links. */
 (() => {
   "use strict";
+  const API = (window.STORE_API || "").replace(/\/+$/, "");
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== "unknown");
   const params = new URLSearchParams(location.search);
-  const T = {
-    ar: {search: "ابحث عن منتج…", all: "الكل", featured: "⭐ الأفضل", from: "ابتداءً من", plans: "اختر الخطة",
-         order: "اطلب الآن", out: "غير متوفر", none: "لا توجد نتائج", load: "تعذّر تحميل المتجر. أعد المحاولة.",
-         pick: "اختر خطة أولاً", noplans: "لا توجد خطط متاحة حالياً لهذا المنتج.",
-         note: "بعد الطلب يرجع البوت يعرض السعر النهائي وطرق الدفع. التسليم عادةً خلال ساعة بعد تأكيد الدفع.",
-         input: "سيطلب منك البوت: {x}", life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", hot: "عرض",
-         orderTg: "اطلب عبر تيليغرام", howT: "كيفاش نطلب؟", how: ["اختار المنتج والخطة.", "اضغط «اطلب عبر تيليغرام»، يتحل البوت بطلبك.", "ادفع وابعث الوصل في البوت.", "تستلم طلبك غالباً خلال ساعة."], foot: "الطلب والدفع عبر بوت تيليغرام",
-         noteWeb: "تدفع وترفع الوصل في الموقع، والتسليم عادةً خلال ساعة بعد تأكيد الدفع.", howWeb: ["اختار المنتج والخطة واضغط «اطلب الآن».", "اكتب اسمك ورقمك واختار طريقة الدفع.", "ادفع وارفع صورة الوصل.", "تابع طلبك من «طلباتي»، والحساب يبانلك هنا كي يتسلم (غالباً خلال ساعة)."], footWeb: "تحتاج مساعدة؟ راسلنا"},
-    fr: {search: "Rechercher un produit…", all: "Tout", featured: "⭐ Top", from: "à partir de", plans: "Choisissez une offre",
-         order: "Commander", out: "Indisponible", none: "Aucun résultat", load: "Impossible de charger la boutique.",
-         pick: "Choisissez d'abord une offre", noplans: "Aucune offre disponible pour ce produit.",
-         note: "Après la commande, le bot affiche le prix final et les moyens de paiement. Livraison en général sous 1 h après confirmation.",
-         input: "Le bot vous demandera : {x}", life: "À vie", d: "{n} jours", m: "{n} mois", y: "{n} an(s)", hot: "Promo",
-         orderTg: "Commander sur Telegram", howT: "Comment commander ?", how: ["Choisissez le produit et l'offre.", "Appuyez sur « Commander sur Telegram » : le bot s'ouvre avec votre commande.", "Payez et envoyez le reçu dans le bot.", "Livraison en général sous 1 h."], foot: "Commande et paiement via le bot Telegram",
-         noteWeb: "Vous payez et envoyez le reçu sur le site. Livraison en général sous 1 h après confirmation.", howWeb: ["Choisissez le produit et l'offre, puis « Commander ».", "Indiquez votre nom, votre numéro et le moyen de paiement.", "Payez et envoyez la photo du reçu.", "Suivez la commande dans « Mes commandes » : l'accès s'affiche à la livraison (souvent sous 1 h)."], footWeb: "Besoin d'aide ? Écrivez-nous"},
-    en: {search: "Search products…", all: "All", featured: "⭐ Top picks", from: "from", plans: "Choose a plan",
-         order: "Order now", out: "Unavailable", none: "No results", load: "Couldn't load the store. Try again.",
-         pick: "Pick a plan first", noplans: "No plans available for this product right now.",
-         note: "After you order, the bot shows the final price and payment methods. Delivery is usually within 1 hour of payment.",
-         input: "The bot will ask for: {x}", life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", hot: "Deal",
-         orderTg: "Order on Telegram", howT: "How to order", how: ["Pick a product and a plan.", "Tap “Order on Telegram”: the bot opens with your order.", "Pay and send the receipt in the bot.", "Delivery is usually within 1 hour."], foot: "Ordering and payment through our Telegram bot",
-         noteWeb: "You pay and upload the receipt here. Delivery is usually within 1 hour of confirmation.", howWeb: ["Pick a product and plan, then tap “Order now”.", "Enter your name, phone number and payment method.", "Pay and upload a photo of the receipt.", "Follow it in “My orders”: your access shows up there once delivered (usually within 1 hour)."], footWeb: "Need help? Message us"},
+
+  // ------------------------------------------------------------------ texts
+  const AR = {
+    search: "ابحث عن Netflix، ChatGPT، Spotify…", home: "الرئيسية", cats: "الأقسام", orders: "طلباتي", support: "الدعم",
+    heroT: "اشتراكاتك الرقمية <em>بالدينار الجزائري</em>", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
+    browse: "تصفح المنتجات", howBtn: "كيفاش نطلب؟",
+    t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "BaridiMob / CCP / Binance", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
+    allCats: "كل الأقسام", popular: "الأكثر طلباً", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
+    from: "ابتداءً من", fast: "⚡ خلال ساعة", deal: "عرض", out: "غير متوفر", none: "ما لقينا حتى منتج.",
+    howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "BaridiMob أو Binance أو RedotPay",
+    h3: "ارفع الوصل", h3s: "نتحققو من الدفع ونأكدو", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
+    payT: "طرق الدفع", faqT: "أسئلة شائعة",
+    q1: "قداه ياخذ التسليم؟", a1: "غالباً أقل من ساعة بعد تأكيد الدفع. تقدر تتبع طلبك من «طلباتي».",
+    q2: "كيفاش نستلم الحساب؟", a2: "كي نأكدو الدفع ونسلمو، الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك في الموقع.",
+    q3: "واش لازم يكون عندي تيليغرام؟", a3: "لا. تقدر تطلب وتدفع وتتبع طلبك وتحل تذكرة دعم كامل من الموقع.",
+    q4: "وإذا كان مشكل في الحساب؟", a4: "افتح تذكرة من صفحة الدعم ولا راسلنا في تيليغرام، ونحلوها في أقرب وقت.",
+    plans: "اختار الخطة", buy: "اشتري الآن", total: "المجموع", perk1: "تسليم يدوي غالباً خلال ساعة بعد تأكيد الدفع",
+    perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "ما كاينش خطط متاحة دروك.",
+    life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", pick: "اختار خطة",
+    checkout: "إتمام الطلب", name: "الاسم الكامل", phone: "رقم الهاتف", method: "طريقة الدفع", next: "متابعة للدفع",
+    order: "الطلب", pay: "حوّل المبلغ بالضبط ومن بعد ارفع صورة الوصل", copy: "نسخ", copied: "تم النسخ ✓",
+    receipt: "صورة الوصل", reference: "رقم العملية / المرجع", refOpt: "(اختياري)", refReq: "(إجباري)",
+    send: "إرسال الوصل", sending: "جاري الإرسال…", cancel: "إلغاء الطلب", cancelSure: "متأكد تحب تلغي هذا الطلب؟",
+    link: "احفظ رابط طلبك", tkLink: "احفظ رابط التذكرة باش ترجع تشوف الرد", linkHint: "هذا الرابط يوريك طلبك والحساب كي يتسلم، حتى من جهاز آخر.", delivery: "🎉 معلومات طلبك",
+    st_pending_payment: "بانتظار الدفع", st_submitted: "الوصل وصل، قيد المراجعة", st_confirmed: "الدفع تأكد، راهو يتحضر",
+    st_delivered: "تم التسليم", st_rejected: "مرفوض", st_cancelled: "ملغى",
+    s1: "الطلب", s2: "الدفع", s3: "التأكيد", s4: "التسليم", wait: "غالباً خلال ساعة. الصفحة تتحدث وحدها.",
+    myEmpty: "ما عندك حتى طلب على هذا الجهاز.", needHelp: "عندك مشكل في هذا الطلب؟",
+    supT: "مركز الدعم", supP: "عندك سؤال ولا مشكل في حساب؟ احنا هنا.", tgT: "راسلنا في تيليغرام", tgP: "الأسرع: رد غالباً في دقائق.",
+    tgBtn: "فتح تيليغرام", tkT: "افتح تذكرة دعم", tkP: "ما عندكش تيليغرام؟ اكتبلنا هنا ونردو عليك في نفس الصفحة.",
+    contact: "رقم الهاتف أو الإيميل", subject: "الموضوع", message: "اشرح المشكل", orderCode: "رقم الطلب (إذا كاين)",
+    openTk: "إرسال التذكرة", myTk: "تذاكري", ticket: "تذكرة", reply: "اكتب رسالة…", sendMsg: "إرسال",
+    tk_open: "تنتظر الرد", tk_answered: "تم الرد", tk_closed: "مغلقة", closedNote: "هذي التذكرة مغلقة. افتح تذكرة جديدة إذا لزم.",
+    rights: "كل الحقوق محفوظة", shop: "المتجر", help: "المساعدة",
+    tgOrder: "اطلب عبر تيليغرام", load: "تعذّر تحميل المتجر. عاود بعد شوية.",
+    e_bad_name: "اكتب اسمك (حرفين على الأقل).", e_bad_phone: "رقم الهاتف غير صحيح.", e_input_required: "هذي الخانة إجبارية.",
+    e_plan_unavailable: "هذي الخطة ما راهيش متوفرة دروك.", e_bad_method: "اختار طريقة الدفع.",
+    e_too_many_orders: "طلبات بزاف من نفس الجهاز. عاود بعد ساعة.", e_file_required: "اختار صورة الوصل.",
+    e_file_too_large: "الصورة كبيرة بزاف (5MB أقصى حد).", e_bad_file_type: "ارفع صورة (JPG أو PNG) ولا PDF.",
+    e_reference_required: "رقم العملية إجباري لهذي الطريقة.", e_already_submitted: "الوصل تبعث من قبل.",
+    e_not_found: "ما لقيناهش.", e_cannot_cancel: "ما تقدرش تلغي هذا الطلب دروك.",
+    e_admins_unreachable: "ما قدرناش نبعثو دروك. عاود بعد شوية.", e_net: "مشكل في الاتصال. عاود.",
+    e_bad_contact: "اكتب رقم هاتف ولا إيميل صحيح.", e_bad_subject: "اكتب الموضوع.", e_bad_message: "اشرح المشكل شوية أكثر.",
+    e_bad_order_code: "رقم الطلب غالط (مثال: W7K2M9QX).", e_too_many_tickets: "تذاكر بزاف. عاود بعد ساعة.",
+    e_ticket_closed: "التذكرة مغلقة.", e_too_many_messages: "رسائل بزاف. عاود بعد شوية.", e_server: "صرا مشكل. عاود بعد شوية.",
+    e_catalog_not_ready: "المتجر راهو يتحضر. عاود بعد دقيقة.",
   };
-  const userLang = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user &&
-                    tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
-  const lang = T[userLang] ? userLang : "ar";
-  const L = (k, v = {}) => String(T[lang][k]).replace(/\{(\w+)\}/g, (_, n) => v[n]);
+  const EN = {
+    search: "Search Netflix, ChatGPT, Spotify…", home: "Home", cats: "Categories", orders: "My orders", support: "Support",
+    heroT: "Digital subscriptions <em>in Algerian dinar</em>", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay with BaridiMob or Binance, get your account within an hour.",
+    browse: "Browse products", howBtn: "How it works",
+    t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "BaridiMob / CCP / Binance", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
+    allCats: "All categories", popular: "Best sellers", all: "All products", seeAll: "See all", products: "{n} products",
+    from: "from", fast: "⚡ within 1h", deal: "Deal", out: "Unavailable", none: "No products found.",
+    howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "BaridiMob, Binance or RedotPay",
+    h3: "Upload the receipt", h3s: "We check and confirm", h4: "Get your account", h4s: "Shown on your order page",
+    payT: "Payment methods", faqT: "FAQ",
+    q1: "How long is delivery?", a1: "Usually under an hour after payment is confirmed. Follow it in “My orders”.",
+    q2: "How do I receive the account?", a2: "Once confirmed and delivered, the email and password (or code) appear on your order page.",
+    q3: "Do I need Telegram?", a3: "No. You can order, pay, track and open a support ticket entirely on the website.",
+    q4: "What if the account has a problem?", a4: "Open a ticket from the Support page or message us on Telegram.",
+    plans: "Choose a plan", buy: "Buy now", total: "Total", perk1: "Manual delivery, usually within 1 hour of payment",
+    perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "No plans available right now.",
+    life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", pick: "Pick a plan",
+    checkout: "Checkout", name: "Full name", phone: "Phone number", method: "Payment method", next: "Continue to payment",
+    order: "Order", pay: "Send the exact amount, then upload a photo of the receipt", copy: "Copy", copied: "Copied ✓",
+    receipt: "Receipt photo", reference: "Transaction ID / reference", refOpt: "(optional)", refReq: "(required)",
+    send: "Send receipt", sending: "Sending…", cancel: "Cancel order", cancelSure: "Cancel this order?",
+    link: "Save your order link", tkLink: "Save this ticket link to check replies later", linkHint: "This link shows your order and account once delivered, even on another device.", delivery: "🎉 Your order details",
+    st_pending_payment: "Awaiting payment", st_submitted: "Receipt received, being checked", st_confirmed: "Payment confirmed, being prepared",
+    st_delivered: "Delivered", st_rejected: "Rejected", st_cancelled: "Cancelled",
+    s1: "Order", s2: "Payment", s3: "Check", s4: "Delivery", wait: "Usually within 1 hour. This page updates by itself.",
+    myEmpty: "No orders on this device yet.", needHelp: "Problem with this order?",
+    supT: "Support center", supP: "A question or a problem with an account? We're here.", tgT: "Message us on Telegram", tgP: "Fastest: replies usually within minutes.",
+    tgBtn: "Open Telegram", tkT: "Open a support ticket", tkP: "No Telegram? Write to us here and we answer on the same page.",
+    contact: "Phone or email", subject: "Subject", message: "Describe the problem", orderCode: "Order number (if any)",
+    openTk: "Send ticket", myTk: "My tickets", ticket: "Ticket", reply: "Write a message…", sendMsg: "Send",
+    tk_open: "Waiting for reply", tk_answered: "Answered", tk_closed: "Closed", closedNote: "This ticket is closed. Open a new one if needed.",
+    rights: "All rights reserved", shop: "Shop", help: "Help",
+    tgOrder: "Order on Telegram", load: "Couldn't load the store. Try again shortly.",
+    e_bad_name: "Enter your name.", e_bad_phone: "Invalid phone number.", e_input_required: "This field is required.",
+    e_plan_unavailable: "This plan is not available right now.", e_bad_method: "Choose a payment method.",
+    e_too_many_orders: "Too many orders. Try again in an hour.", e_file_required: "Choose the receipt photo.",
+    e_file_too_large: "File too large (5 MB max).", e_bad_file_type: "Upload an image (JPG/PNG) or a PDF.",
+    e_reference_required: "Reference is required for this method.", e_already_submitted: "Receipt already sent.",
+    e_not_found: "Not found.", e_cannot_cancel: "This order can't be cancelled now.",
+    e_admins_unreachable: "Couldn't send it right now. Try again shortly.", e_net: "Connection problem. Try again.",
+    e_bad_contact: "Enter a valid phone or email.", e_bad_subject: "Enter a subject.", e_bad_message: "Describe the problem a bit more.",
+    e_bad_order_code: "Invalid order number (e.g. W7K2M9QX).", e_too_many_tickets: "Too many tickets. Try again in an hour.",
+    e_ticket_closed: "This ticket is closed.", e_too_many_messages: "Too many messages. Try again shortly.", e_server: "Something went wrong. Try again later.",
+    e_catalog_not_ready: "The store is getting ready. Try again in a minute.",
+  };
+  const LANGS = {ar: AR, en: EN, fr: EN};
+  const want = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
+  const lang = LANGS[want] ? want : "ar";
+  const TX = LANGS[lang];
+  const L = (k, v = {}) => String(TX[k] ?? AR[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
+  // ------------------------------------------------------------------ dom helpers
   const $ = (id) => document.getElementById(id);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text; return e; };
-  const PALETTE = ["#e5484d", "#2f80ed", "#8e4ec6", "#12a594", "#f76b15", "#d6409f", "#3e63dd", "#46a758"];
-  const colorFor = (s) => PALETTE[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+  const h = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;  // only used with our own constant strings
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : String(k));
+    return e;
+  };
+  const view = $("view");
+  const toast = (text) => { const t = $("toast"); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2400); };
+  const copyBtn = (value) => h("button", {class: "copy", type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(value); toast(L("copied")); } catch (_) { toast(value); } }}, L("copy"));
 
-  let data = null, cur = "all", query = "", open = null, chosen = null;
+  // ------------------------------------------------------------------ brand tiles
+  const BRANDS = [
+    [/netflix/i, "#E50914", "#fff", "N"], [/spotify/i, "#1DB954", "#06210f", "♫"], [/chatgpt|openai/i, "#10A37F", "#fff", "✦"],
+    [/telegram/i, "#229ED9", "#fff", "✈"], [/snapchat/i, "#FFFC00", "#111", "👻"], [/crunchyroll/i, "#F47521", "#fff", "C"],
+    [/prime/i, "#00A8E1", "#fff", "▶"], [/notion/i, "#ffffff", "#111", "N"], [/capcut/i, "#111111", "#fff", "✂"],
+    [/canva/i, "#00C4CC", "#fff", "C"], [/claude/i, "#D97757", "#fff", "✺"], [/nord/i, "#4687FF", "#fff", "N"],
+    [/duolingo/i, "#58CC02", "#fff", "🦉"], [/figma/i, "#A259FF", "#fff", "F"], [/free ?fire/i, "#F2A900", "#111", "🔥"],
+    [/pubg/i, "#F2A900", "#111", "UC"], [/call of duty|cod/i, "#1b1b1b", "#fff", "CP"], [/efootball/i, "#0033A0", "#fff", "⚽"],
+    [/google play/i, "#01875F", "#fff", "▶"], [/app store|itunes/i, "#0D96F6", "#fff", ""], [/playstation/i, "#003791", "#fff", "PS"],
+    [/steam/i, "#171A21", "#fff", "S"], [/manus/i, "#222", "#fff", "M"], [/runway/i, "#111", "#fff", "R"], [/replit/i, "#F26207", "#fff", "R"],
+  ];
+  function brandOf(name) {
+    for (const [re, bg, fg, mark] of BRANDS) if (re.test(name)) return {bg, fg, mark: mark || [...name][0]};
+    const pal = ["#e5484d", "#3e63dd", "#8e4ec6", "#12a594", "#f76b15", "#d6409f"];
+    return {bg: pal[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % pal.length], fg: "#fff", mark: [...name.trim()][0] || "?"};
+  }
+  const tile = (name, cls = "") => { const b = brandOf(name); const t = h("span", {class: "tile " + cls}, b.mark);
+    t.style.background = b.bg; t.style.color = b.fg; return t; };
+  const artBg = (name) => { const b = brandOf(name);
+    return `radial-gradient(120% 90% at 50% 0%, ${b.bg}55, transparent 70%), linear-gradient(180deg, #1a1f2b, #141821)`; };
 
-  const moneyEl = (v, cls) => { const e = el("bdi", cls || "", money(v)); e.dir = "ltr"; return e; };
-  const money = (v) => Number(v).toLocaleString("en-US", {maximumFractionDigits: 2}) + " " + (data.currency || "");
+  // ------------------------------------------------------------------ data
+  let data = null;
+  const money = (v) => Number(v).toLocaleString("en-US", {maximumFractionDigits: 2}) + " " + ((data && data.currency) || "DZD");
+  const moneyEl = (v, cls) => h("bdi", {class: cls || "", dir: "ltr"}, money(v));
   const dur = (d) => !d ? L("life") : d % 365 === 0 ? L("y", {n: d / 365}) : d % 30 === 0 ? L("m", {n: d / 30}) : L("d", {n: d});
-  const minPrice = (p) => { const ok = p.plans.filter((x) => x.ok); const src = ok.length ? ok : p.plans;
-    return src.length ? Math.min(...src.map((x) => Number(x.price))) : null; };
+  const products = () => data.categories.flatMap((c) => c.products.map((p) => Object.assign({cat: c}, p)));
   const available = (p) => p.plans.some((x) => x.ok);
-  const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[ً-ٟ̀-ͯ]/g, "").trim();
+  const minPrice = (p) => { const ok = p.plans.filter((x) => x.ok); const src = ok.length ? ok : p.plans; return Math.min(...src.map((x) => Number(x.price))); };
+  const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[ً-ٟ̀-ͯ]/g, "").trim();
+  const webShop = () => !inTelegram && API && data && (data.methods || []).length > 0;
+  const supportUrl = () => data && (data.support ? `https://t.me/${data.support}` : data.bot ? `https://t.me/${data.bot}` : null);
 
-  function avatar(p, big) {
-    const a = el("span", "avatar" + (big ? " big" : ""), [...p.name.trim()][0] || "?");
-    a.style.background = colorFor(p.name);
-    return a;
+  async function api(path, opts = {}) {
+    let r;
+    try { r = await fetch(API + path, opts); } catch (_) { throw new Error("e_net"); }
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("e_" + (body.error || "server"));
+    return body;
+  }
+  const errText = (e) => { const k = e && e.message; return TX[k] || AR[k] ? L(k) : L("e_server"); };
+
+  // local memory of this device's orders / tickets
+  const store = (key) => ({
+    all() { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; } },
+    put(item) { const l = this.all().filter((x) => x.code !== item.code); l.unshift(item);
+      try { localStorage.setItem(key, JSON.stringify(l.slice(0, 40))); } catch (_) {} renderNav(); },
+    token(code) { return (this.all().find((x) => x.code === code) || {}).token; },
+  });
+  const ORD = store("hm_orders_v1"), TKS = store("hm_tickets_v1");
+
+  // ------------------------------------------------------------------ layout chrome
+  function renderNav() {
+    const r = location.hash || "#/";
+    const n = ORD.all().length;
+    const items = [["#/", "🏠", L("home")], ["#/all", "🗂️", L("cats")], ["#/orders", "🧾", L("orders"), n], ["#/support", "💬", L("support")]];
+    const on = (href) => href === "#/" ? r === "#/" || r === "#" || r === "" : r.startsWith(href) ||
+      (href === "#/orders" && r.startsWith("#/o/")) || (href === "#/support" && r.startsWith("#/t/")) ||
+      (href === "#/all" && (r.startsWith("#/c/") || r.startsWith("#/p/")));
+    $("hnav").replaceChildren(...items.map(([href, , label, badge]) =>
+      h("a", {href, class: on(href) ? "on" : ""}, label, badge ? h("span", {class: "badge"}, badge) : null)));
+    $("tabbar").replaceChildren(...items.map(([href, icon, label, badge]) =>
+      h("a", {href, class: on(href) ? "on" : ""}, h("span", {}, icon), h("span", {}, label, badge ? h("span", {class: "badge"}, badge) : null))));
   }
 
-  function allProducts() {
-    return data.categories.flatMap((c) => c.products.map((p) => Object.assign({cat: c}, p)));
+  function renderFooter() {
+    const sup = supportUrl();
+    $("ftr").replaceChildren(h("div", {class: "wrap"},
+      h("div", {class: "cols"},
+        h("div", {}, h("h4", {}, (data && data.brand) || "H&M Store"), h("p", {}, L("heroP"))),
+        h("div", {}, h("h4", {}, L("shop")), h("a", {href: "#/all"}, L("all")),
+          ...((data && data.categories) || []).slice(0, 4).map((c) => h("a", {href: `#/c/${c.id}`}, `${c.emoji} ${c.name}`))),
+        h("div", {}, h("h4", {}, L("help")), h("a", {href: "#/support"}, L("support")), h("a", {href: "#/orders"}, L("orders")),
+          sup ? h("a", {href: sup, target: "_blank", rel: "noopener"}, "Telegram") : null)),
+      h("p", {class: "center", style: "margin-top:18px"}, `© ${new Date().getFullYear()} ${(data && data.brand) || "H&M Store"} — ${L("rights")}`)));
   }
 
-  function renderChips() {
-    const nav = $("cats"); nav.textContent = "";
-    const mk = (id, label) => { const b = el("button", "chip", label); b.type = "button";
-      b.setAttribute("aria-pressed", String(cur === id));
-      b.onclick = () => { cur = id; haptic("selection"); renderChips(); renderList(); }; nav.append(b); };
-    mk("all", L("all"));
-    data.categories.forEach((c) => mk(String(c.id), `${c.emoji} ${c.name}`));
+  // ------------------------------------------------------------------ components
+  function productCard(p) {
+    const art = h("div", {class: "art"}, tile(p.name));
+    art.style.background = artBg(p.name);
+    if (!available(p)) art.append(h("span", {class: "tag"}, L("out")));
+    else if (p.plans.some((x) => x.old)) art.append(h("span", {class: "tag hot"}, L("deal")));
+    return h("a", {class: "card", href: `#/p/${p.id}`}, art,
+      h("div", {class: "body"}, h("div", {class: "name"}, p.name), h("div", {class: "sub"}, `${p.cat.emoji} ${p.cat.name}`),
+        h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("from")), h("div", {class: "price"}, moneyEl(minPrice(p)))),
+          h("span", {class: "fast"}, L("fast")))));
+  }
+  const grid = (items) => items.length ? h("div", {class: "grid"}, items.map(productCard)) : h("p", {class: "empty"}, L("none"));
+  const secHead = (title, link) => h("div", {class: "sec-h"}, h("h2", {}, title), link ? h("a", {href: link}, L("seeAll") + " ›") : null);
+  const wrap = (...kids) => h("div", {class: "wrap"}, ...kids);
+
+  function howSection() {
+    return h("section", {class: "section", id: "how"}, secHead(L("howT")),
+      h("div", {class: "how"}, ...[["h1", "h1s"], ["h2", "h2s"], ["h3", "h3s"], ["h4", "h4s"]].map(([a, b]) => h("div", {}, h("b", {}, L(a)), h("small", {}, L(b))))));
+  }
+  function paySection() {
+    const ms = (data.methods || []).length ? data.methods : [{emoji: "🏦", name: "BaridiMob"}, {emoji: "🟡", name: "Binance"}];
+    return h("section", {class: "section"}, secHead(L("payT")), h("div", {class: "pays"}, ms.map((m) => h("div", {class: "pay"}, m.emoji || "💳", m.name))));
+  }
+  function faqSection() {
+    return h("section", {class: "section faq"}, secHead(L("faqT")),
+      ...[1, 2, 3, 4].map((i) => h("details", {}, h("summary", {}, L("q" + i)), h("p", {}, L("a" + i)))));
   }
 
-  function renderFeatured() {
-    const box = $("featured"); box.textContent = "";
-    const items = allProducts().filter((p) => p.featured && available(p));
-    box.hidden = !items.length || cur !== "all" || !!query;
-    items.forEach((p) => { const b = el("button", "feat"); b.type = "button";
-      const sm = el("small", "", L("from") + " "); sm.append(moneyEl(minPrice(p)));
-      b.append(avatar(p), el("b", "", p.name), sm);
-      b.onclick = () => openSheet(p); box.append(b); });
+  // ------------------------------------------------------------------ pages
+  function pageHome() {
+    const ps = products();
+    const featured = ps.filter((p) => p.featured && available(p));
+    const popular = (featured.length >= 4 ? featured : ps.filter(available)).slice(0, 8);
+    const heroLogos = h("div", {class: "hero-logos"}, ps.slice(0, 6).map((p) => tile(p.name)));
+    return wrap(
+      h("section", {class: "hero"}, h("h1", {html: L("heroT")}), h("p", {}, L("heroP")),
+        h("div", {class: "hero-cta"}, h("a", {class: "btn", href: "#/all"}, L("browse")),
+          h("a", {class: "btn ghost", href: "#how", onclick: (e) => { e.preventDefault(); $("how").scrollIntoView({behavior: "smooth"}); }}, L("howBtn"))),
+        heroLogos),
+      h("div", {class: "trust"}, ...[["⚡", "t1"], ["🏦", "t2"], ["🛡️", "t3"], ["💬", "t4"]].map(([e, k]) =>
+        h("div", {}, h("span", {}, e), h("div", {}, h("b", {}, L(k)), h("small", {}, L(k + "s")))))),
+      h("section", {class: "section"}, secHead(L("allCats")),
+        h("div", {class: "cats"}, data.categories.map((c) => h("a", {class: "cat", href: `#/c/${c.id}`},
+          h("span", {class: "em"}, c.emoji), h("b", {}, c.name), h("small", {}, L("products", {n: c.products.length})))))),
+      h("section", {class: "section"}, secHead(L("popular"), "#/all"), grid(popular)),
+      howSection(), paySection(), faqSection());
   }
 
-  function itemRow(p) {
-    const b = el("button", "item"); b.type = "button";
-    const meta = el("div", "meta"); const name = el("b", "", p.name);
-    if (!available(p)) name.append(el("span", "tag out", L("out")));
-    else if (p.plans.some((x) => x.old)) name.append(el("span", "tag hot", L("hot")));
-    meta.append(name, el("small", "", `${p.cat.emoji} ${p.cat.name}`));
-    const price = el("div", "price"); const mp = minPrice(p);
-    if (mp !== null) { price.append(el("small", "", L("from"))); price.append(moneyEl(mp)); }
-    b.append(avatar(p), meta, price); b.onclick = () => openSheet(p);
-    return b;
-  }
-
-  function renderList() {
-    renderFeatured();
-    const list = $("list"); list.textContent = "";
-    const q = norm(query);
-    let items = allProducts();
-    if (cur !== "all") items = items.filter((p) => String(p.cat.id) === cur);
+  function pageList(catId) {
+    const cat = catId ? data.categories.find((c) => String(c.id) === String(catId)) : null;
+    const q = norm($("q").value || "");
+    let items = products();
+    if (cat) items = items.filter((p) => p.cat.id === cat.id);
     if (q) items = items.filter((p) => norm(p.name).includes(q) || norm(p.cat.name).includes(q));
     items.sort((a, b) => Number(available(b)) - Number(available(a)));
-    items.forEach((p) => list.append(itemRow(p)));
-    $("empty").hidden = items.length > 0; $("empty").textContent = L("none");
+    const chips = h("div", {class: "chips"}, h("a", {class: "chip" + (cat ? "" : " on"), href: "#/all"}, L("all")),
+      data.categories.map((c) => h("a", {class: "chip" + (cat && cat.id === c.id ? " on" : ""), href: `#/c/${c.id}`}, `${c.emoji} ${c.name}`)));
+    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", cat ? `${cat.emoji} ${cat.name}` : L("all")),
+      h("section", {class: "section"}, h("div", {class: "sec-h"}, h("h2", {}, cat ? `${cat.emoji} ${cat.name}` : L("all")),
+        h("span", {class: "muted"}, L("products", {n: items.length}))), chips, h("div", {style: "height:14px"}), grid(items)));
   }
 
-  function openSheet(p) {
-    open = p; chosen = null; haptic("impact");
-    const av = $("s-avatar"); av.textContent = [...p.name.trim()][0] || "?"; av.style.background = colorFor(p.name);
-    $("s-name").textContent = p.name; $("s-cat").textContent = `${p.cat.emoji} ${p.cat.name}`;
-    $("s-desc").textContent = p.desc || ""; $("s-plans-title").textContent = L("plans");
-    const box = $("s-plans"); box.textContent = "";
-    if (!p.plans.length) box.append(el("p", "muted", L("noplans")));
-    p.plans.forEach((pl) => {
-      const b = el("button", "plan"); b.type = "button"; b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", "false"); b.disabled = !pl.ok;
-      const meta = el("div", "meta"); meta.append(el("b", "", pl.name), el("small", "", pl.ok ? dur(pl.days) : L("out")));
-      const price = el("div", "price");
-      if (pl.old) price.append(moneyEl(pl.old, "old"));
-      price.append(moneyEl(pl.price));
-      b.append(el("span", "dot"), meta, price);
-      b.onclick = () => { if (!pl.ok) return; chosen = pl; haptic("selection");
-        box.querySelectorAll(".plan").forEach((x) => x.setAttribute("aria-checked", String(x === b))); updateOrder(); };
-      box.append(b);
-    });
-    const first = p.plans.filter((x) => x.ok);
-    if (first.length === 1) { chosen = first[0]; box.querySelectorAll(".plan")[p.plans.indexOf(chosen)].setAttribute("aria-checked", "true"); }
-    $("s-note").textContent = webShop() ? L("noteWeb") : (p.input ? L("input", {x: p.input}) + "\n" : "") + L("note");
-    $("sheet").hidden = false;
-    if (inTelegram) { tg.BackButton.show(); }
-    updateOrder();
+  function pageProduct(id) {
+    const p = products().find((x) => String(x.id) === String(id));
+    if (!p) return wrap(h("p", {class: "empty"}, L("e_not_found")));
+    let chosen = p.plans.filter((x) => x.ok).length === 1 ? p.plans.find((x) => x.ok) : null;
+    const buyBtns = [];
+    const totalEl = h("span", {});
+    const mp = h("span", {class: "mp"});
+    const update = () => {
+      totalEl.replaceChildren(chosen ? moneyEl(chosen.price) : "—");
+      mp.replaceChildren(chosen ? moneyEl(chosen.price) : "");
+      buyBtns.forEach((b) => { b.disabled = !chosen; b.textContent = chosen ? (webShop() || inTelegram ? L("buy") : L("tgOrder")) : L("pick"); });
+      planBox.querySelectorAll(".plan").forEach((x) => x.setAttribute("aria-checked", String(chosen && x.dataset.id === String(chosen.id))));
+    };
+    const planBox = h("div", {class: "plans", role: "radiogroup"}, p.plans.length ? p.plans.map((pl) =>
+      h("button", {class: "plan", type: "button", role: "radio", "aria-checked": "false", "data-id": pl.id, disabled: !pl.ok,
+        onclick: () => { chosen = pl; update(); }},
+        h("span", {class: "dot"}), h("span", {class: "pm"}, h("b", {}, pl.name), h("small", {}, pl.ok ? dur(pl.days) : L("out"))),
+        h("span", {class: "pr"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)))) : h("p", {class: "muted"}, L("noplans")));
+    const buy = () => { if (chosen) startOrder(p, chosen); };
+    const b1 = h("button", {class: "btn block desktop", type: "button", onclick: buy}); buyBtns.push(b1);
+    const b2 = h("button", {class: "btn", type: "button", onclick: buy}); buyBtns.push(b2);
+    const hero = h("div", {class: "pp-hero"}, tile(p.name)); hero.style.background = artBg(p.name);
+    const page = wrap(
+      h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", h("a", {href: `#/c/${p.cat.id}`}, `${p.cat.emoji} ${p.cat.name}`), "›", h("bdi", {}, p.name)),
+      h("div", {class: "pp"},
+        h("div", {}, hero, h("h1", {}, p.name),
+          h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
+            h("span", {class: "badge-s"}, "🛡️ " + L("t3"))),
+          p.desc ? h("p", {class: "desc"}, p.desc) : null,
+          h("div", {class: "box"}, h("ul", {class: "perks"}, ["perk1", "perk2", "perk3"].map((k) => h("li", {}, "✅", L(k)))))),
+        h("div", {class: "buy"}, h("div", {class: "box"}, h("h3", {}, L("plans")), planBox),
+          h("div", {class: "box"}, h("div", {class: "total"}, h("small", {}, L("total")), totalEl), h("div", {style: "height:12px"}), b1))),
+      h("div", {class: "mbuy"}, mp, b2));
+    update();
+    return page;
   }
 
-  function closeSheet() {
-    $("sheet").hidden = true; open = null; chosen = null;
-    if (inTelegram) { tg.BackButton.hide(); tg.MainButton.hide(); }
-  }
-
-  function updateOrder() {
-    const label = chosen ? `${inTelegram || webShop() ? L("order") : L("orderTg")} • ${money(chosen.price)}` : L("pick");
-    const btn = $("s-order"); btn.textContent = label; btn.disabled = !chosen;
+  function startOrder(p, pl) {
+    if (webShop()) { location.hash = `#/checkout/${pl.id}`; return; }
+    const link = data.bot ? `https://t.me/${data.bot}?start=plan_${pl.id}` : null;
     if (inTelegram) {
-      tg.MainButton.setParams({text: label, is_visible: !!open && !!(open.plans || []).some((x) => x.ok),
-                               is_active: !!chosen});
-    }
-  }
-
-  const webShop = () => !inTelegram && window.STORE_API && window.Shop && data && (data.methods || []).length;
-
-  function submit() {
-    if (!chosen) return;
-    haptic("success");
-    if (webShop()) { const p = open, pl = chosen; closeSheet(); window.Shop.checkout(p, pl); return; }
-    const payload = JSON.stringify({a: "order", plan: chosen.id});
-    const link = data.bot ? `https://t.me/${data.bot}?start=plan_${chosen.id}` : null;
-    if (inTelegram) {
-      const fromKeyboard = !(tg.initDataUnsafe && tg.initDataUnsafe.query_id);
-      if (fromKeyboard) { tg.sendData(payload); return; }  // bot receives web_app_data, app closes
+      if (!(tg.initDataUnsafe && tg.initDataUnsafe.query_id)) { tg.sendData(JSON.stringify({a: "order", plan: pl.id})); return; }
       if (link) { tg.openTelegramLink(link); tg.close(); }
       return;
     }
-    if (link) window.open(link, "_blank", "noopener") || (location.href = link);
+    if (link) window.open(link, "_blank", "noopener");
   }
 
-  function haptic(kind) {
-    try {
-      if (!inTelegram || !tg.HapticFeedback) return;
-      if (kind === "selection") tg.HapticFeedback.selectionChanged();
-      else if (kind === "success") tg.HapticFeedback.notificationOccurred("success");
-      else tg.HapticFeedback.impactOccurred("light");
-    } catch (_) { /* old clients */ }
+  function field(label, input) { return h("label", {class: "field"}, h("span", {class: "flabel"}, label), input); }
+  const errBox = () => h("p", {class: "err", hidden: true});
+  const showErr = (box, text) => { box.textContent = text; box.hidden = false; box.scrollIntoView({block: "nearest", behavior: "smooth"}); };
+
+  function pageCheckout(planId) {
+    const hit = products().flatMap((p) => p.plans.map((pl) => [p, pl])).find(([, pl]) => String(pl.id) === String(planId));
+    if (!hit || !webShop()) return wrap(h("p", {class: "empty"}, L("e_plan_unavailable")));
+    const [p, pl] = hit;
+    const name = h("input", {type: "text", autocomplete: "name", maxlength: 64});
+    const phone = h("input", {type: "tel", autocomplete: "tel", inputmode: "tel", maxlength: 20, placeholder: "05XX XX XX XX", dir: "ltr"});
+    const extra = p.input ? h("input", {type: "text", maxlength: 64, dir: "ltr"}) : null;
+    const hp = h("input", {type: "text", class: "hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true"});
+    let method = data.methods.length === 1 ? data.methods[0] : null;
+    const mbox = h("div", {class: "plans"}, data.methods.map((m) => h("button", {class: "plan", type: "button", role: "radio",
+      "aria-checked": String(method === m), onclick: (e) => { method = m; mbox.querySelectorAll(".plan").forEach((x) => x.setAttribute("aria-checked", String(x === e.currentTarget))); }},
+      h("span", {class: "dot"}), h("span", {class: "pm"}, h("b", {}, `${m.emoji || "💳"} ${m.name}`)))));
+    const err = errBox();
+    const go = h("button", {class: "btn block", type: "submit"}, L("next"));
+    const form = h("form", {class: "form", novalidate: true, onsubmit: async (ev) => {
+      ev.preventDefault(); err.hidden = true;
+      if (name.value.trim().length < 2) return showErr(err, L("e_bad_name"));
+      if (phone.value.replace(/\D/g, "").length < 8) return showErr(err, L("e_bad_phone"));
+      if (extra && !extra.value.trim()) return showErr(err, L("e_input_required"));
+      if (!method) return showErr(err, L("e_bad_method"));
+      go.disabled = true;
+      try {
+        const o = await api("/api/orders", {method: "POST", headers: {"content-type": "application/json"},
+          body: JSON.stringify({plan: pl.id, method: method.code, name: name.value, phone: phone.value, input: extra ? extra.value : undefined, hp: hp.value})});
+        ORD.put({code: o.code, token: o.token, product: o.product, plan: o.plan, amount: o.amount, at: Date.now()});
+        location.hash = `#/o/${o.code}`;
+      } catch (e) { showErr(err, errText(e)); go.disabled = false; }
+    }}, field(L("name"), name), field(L("phone"), phone), extra ? field(p.input, extra) : null, hp,
+      h("span", {class: "flabel"}, L("method")), mbox, err, go);
+    return h("div", {class: "wrap"}, h("div", {class: "narrow"},
+      h("div", {class: "page-h"}, h("h1", {}, L("checkout"))),
+      h("div", {class: "box summary"}, tile(p.name), h("div", {class: "meta"}, h("b", {}, p.name), h("small", {}, `${pl.name} • ${dur(pl.days)}`)),
+        h("span", {class: "amt"}, moneyEl(pl.price))),
+      h("div", {class: "box"}, form)));
+  }
+
+  let poll = null;
+  async function pageOrder(code, token) {
+    if (token && !ORD.token(code)) ORD.put({code, token, product: code, plan: "", amount: "0", at: Date.now()});
+    token = token || ORD.token(code);
+    if (!token) return pageOrders();
+    let o;
+    try { o = await api(`/api/orders/${encodeURIComponent(code)}`, {headers: {"x-order-token": token}}); }
+    catch (e) { return wrap(h("div", {class: "narrow"}, h("p", {class: "err"}, errText(e)))); }
+    ORD.put({code: o.code, token, product: o.product, plan: o.plan, amount: o.amount, status: o.status, at: Date.now()});
+    const STEPS = {pending_payment: 1, submitted: 2, confirmed: 3, delivered: 4};
+    const n = STEPS[o.status] || 0;
+    const parts = [
+      h("div", {class: "page-h"}, h("h1", {}, `${L("order")} `, h("bdi", {}, o.code))),
+      h("div", {class: "box summary"}, tile(o.product), h("div", {class: "meta"}, h("b", {}, o.product), h("small", {}, o.plan)),
+        h("span", {class: "amt"}, moneyEl(o.amount), o.alt_amount ? h("div", {class: "muted", style: "font-size:12px;text-align:end"}, h("bdi", {dir: "ltr"}, `≈ ${o.alt_amount} ${o.alt_currency}`)) : null)),
+      n ? h("ol", {class: "steps"}, ["s1", "s2", "s3", "s4"].map((k, i) => h("li", {class: i < n - (o.status === "delivered" ? 0 : 1) ? "done" : i === n - 1 ? "now" : ""}, L(k)))) : null,
+      h("p", {class: "status st-" + o.status}, L("st_" + o.status)),
+    ];
+    if (o.status === "pending_payment" && o.method_info) parts.push(payBox(o, token));
+    if (o.status === "submitted" || o.status === "confirmed") parts.push(h("p", {class: "muted center"}, L("wait")));
+    if (o.status === "rejected" && o.note) parts.push(h("div", {class: "box"}, o.note));
+    if (o.status === "delivered" && o.delivery) parts.push(h("div", {class: "box delivery"}, h("h3", {}, L("delivery")), h("pre", {}, o.delivery), h("div", {style: "height:10px"}), copyBtn(o.delivery)));
+    const url = `${location.origin}${location.pathname}#/o/${o.code}.${token}`;
+    parts.push(h("div", {class: "box"}, h("b", {}, L("link")), h("p", {class: "muted", style: "margin:6px 0 10px"}, L("linkHint")), copyBtn(url)));
+    const actions = h("div", {class: "row"}, h("a", {class: "btn ghost", href: `#/support?order=${o.code}`}, "💬 " + L("needHelp")));
+    if (o.status === "pending_payment") actions.append(h("button", {class: "btn ghost", type: "button", onclick: async () => {
+      if (!confirm(L("cancelSure"))) return;
+      try { await api(`/api/orders/${o.code}/cancel`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token})}); route(); }
+      catch (e) { toast(errText(e)); } }}, L("cancel")));
+    parts.push(actions);
+    if (o.status === "submitted" || o.status === "confirmed") poll = setInterval(() => route(true), 20000);
+    return h("div", {class: "wrap"}, h("div", {class: "narrow"}, parts));
+  }
+
+  function payBox(o, token) {
+    const m = o.method_info;
+    const rows = [h("div", {class: "drow"}, h("span", {class: "dlabel"}, L("total")), moneyEl(o.amount, "dval"),
+      o.alt_amount ? h("bdi", {class: "dval", dir: "ltr"}, `${o.alt_amount} ${o.alt_currency}`) : null, copyBtn(o.alt_amount || String(o.amount)))];
+    (m.details || []).forEach((d) => rows.push(h("div", {class: "drow"}, h("span", {class: "dlabel"}, d.label), h("bdi", {class: "dval", dir: "ltr"}, d.value), d.copy ? copyBtn(d.value) : null)));
+    const file = h("input", {type: "file", accept: "image/jpeg,image/png,image/webp,image/heic,application/pdf"});
+    const ref = h("input", {type: "text", maxlength: 128, dir: "ltr"});
+    const err = errBox();
+    const send = h("button", {class: "btn block", type: "submit"}, L("send"));
+    const form = h("form", {class: "form", novalidate: true, onsubmit: async (ev) => {
+      ev.preventDefault(); err.hidden = true;
+      const f = file.files && file.files[0];
+      if (!f) return showErr(err, L("e_file_required"));
+      if (f.size > 5 * 1024 * 1024) return showErr(err, L("e_file_too_large"));
+      if (m.ref === "required" && !ref.value.trim()) return showErr(err, L("e_reference_required"));
+      const fd = new FormData(); fd.append("token", token); fd.append("reference", ref.value.trim()); fd.append("file", f);
+      send.disabled = true; send.textContent = L("sending");
+      try { await api(`/api/orders/${o.code}/receipt`, {method: "POST", body: fd}); route(); }
+      catch (e) { showErr(err, errText(e)); send.disabled = false; send.textContent = L("send"); }
+    }}, field(L("receipt"), file), field(`${L("reference")} ${m.ref === "required" ? L("refReq") : L("refOpt")}`, ref), err, send);
+    return h("div", {class: "box"}, h("h3", {}, `${m.emoji || "💳"} ${m.name}`), h("p", {class: "muted", style: "margin:0 0 12px"}, L("pay")),
+      h("div", {class: "details"}, rows), m.instructions ? h("p", {class: "instr", style: "margin-top:12px"}, m.instructions) : null,
+      h("div", {style: "height:14px"}), form);
+  }
+
+  function pageOrders() {
+    const list = ORD.all();
+    return wrap(h("div", {class: "narrow"}, h("div", {class: "page-h"}, h("h1", {}, L("orders"))),
+      list.length ? h("div", {class: "list"}, list.map((x) => h("a", {class: "li", href: `#/o/${x.code}`}, tile(x.product),
+        h("div", {class: "meta"}, h("b", {}, x.product), h("small", {}, h("bdi", {}, x.code), x.plan ? ` • ${x.plan}` : "")),
+        x.status ? h("span", {class: "pill " + x.status}, L("st_" + x.status)) : null))) : h("p", {class: "empty"}, L("myEmpty")),
+      h("a", {class: "btn ghost", href: "#/all"}, L("browse"))));
+  }
+
+  function pageSupport(orderCode) {
+    const sup = supportUrl();
+    const name = h("input", {type: "text", maxlength: 64, autocomplete: "name"});
+    const contact = h("input", {type: "text", maxlength: 80, dir: "ltr", autocomplete: "tel"});
+    const order = h("input", {type: "text", maxlength: 12, dir: "ltr", value: orderCode || "", placeholder: "W7K2M9QX"});
+    const subject = h("input", {type: "text", maxlength: 120});
+    const message = h("textarea", {maxlength: 2000});
+    const hp = h("input", {type: "text", class: "hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true"});
+    const err = errBox(); const go = h("button", {class: "btn block", type: "submit"}, L("openTk"));
+    const form = h("form", {class: "form", novalidate: true, onsubmit: async (ev) => {
+      ev.preventDefault(); err.hidden = true;
+      if (name.value.trim().length < 2) return showErr(err, L("e_bad_name"));
+      if (contact.value.trim().length < 5) return showErr(err, L("e_bad_contact"));
+      if (subject.value.trim().length < 3) return showErr(err, L("e_bad_subject"));
+      if (message.value.trim().length < 5) return showErr(err, L("e_bad_message"));
+      go.disabled = true;
+      try {
+        const t = await api("/api/tickets", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({
+          name: name.value, contact: contact.value, order_code: order.value.trim().toUpperCase() || undefined,
+          subject: subject.value, message: message.value, hp: hp.value})});
+        TKS.put({code: t.code, token: t.token, subject: subject.value.trim(), status: "open", at: Date.now()});
+        location.hash = `#/t/${t.code}`;
+      } catch (e) { showErr(err, errText(e)); go.disabled = false; }
+    }}, field(L("name"), name), field(L("contact"), contact), field(L("orderCode"), order), field(L("subject"), subject),
+      field(L("message"), message), hp, err, go);
+    const mine = TKS.all();
+    return wrap(h("div", {class: "section"},
+      h("div", {class: "page-h"}, h("h1", {}, L("supT"))), h("p", {class: "muted"}, L("supP")),
+      h("div", {class: "sup"},
+        h("div", {class: "box", style: "display:grid;gap:10px;align-content:start"}, h("h3", {}, "✈️ " + L("tgT")), h("p", {class: "muted", style: "margin:0"}, L("tgP")),
+          sup ? h("a", {class: "btn tg", href: sup, target: "_blank", rel: "noopener"}, L("tgBtn")) : null,
+          mine.length ? h("div", {class: "list", style: "margin-top:10px"}, h("b", {}, L("myTk")), mine.map((t) => h("a", {class: "li", href: `#/t/${t.code}`},
+            h("div", {class: "meta"}, h("b", {}, t.subject), h("small", {}, h("bdi", {}, t.code))), h("span", {class: "pill " + (t.status || "open")}, L("tk_" + (t.status || "open")))))) : null),
+        API ? h("div", {class: "box"}, h("h3", {}, "🎫 " + L("tkT")), h("p", {class: "muted", style: "margin:0 0 12px"}, L("tkP")), form) : null),
+      faqSection()));
+  }
+
+  async function pageTicket(code, token) {
+    if (token && !TKS.token(code)) TKS.put({code, token, subject: code, status: "open", at: Date.now()});
+    token = token || TKS.token(code);
+    if (!token) return pageSupport();
+    let t;
+    try { t = await api(`/api/tickets/${encodeURIComponent(code)}`, {headers: {"x-ticket-token": token}}); }
+    catch (e) { return wrap(h("div", {class: "narrow"}, h("p", {class: "err"}, errText(e)))); }
+    TKS.put({code: t.code, token, subject: t.subject, status: t.status, at: Date.now()});
+    const fmt = (s) => { try { return new Date(s).toLocaleString(lang === "ar" ? "ar-DZ" : "en-GB", {dateStyle: "short", timeStyle: "short"}); } catch (_) { return s; } };
+    const thread = h("div", {class: "thread"}, t.messages.map((m) => h("div", {class: "msg " + (m.from === "customer" ? "me" : "them")}, m.body, h("small", {}, (m.from === "customer" ? "👤 " : "🛡️ ") + fmt(m.at)))));
+    const parts = [h("div", {class: "page-h"}, h("h1", {}, `${L("ticket")} `, h("bdi", {}, t.code))),
+      h("div", {class: "box"}, h("b", {}, t.subject), " ", h("span", {class: "pill " + t.status}, L("tk_" + t.status)),
+        t.order_code ? h("p", {class: "muted", style: "margin:6px 0 0"}, `${L("order")}: `, h("a", {href: `#/o/${t.order_code}`}, h("bdi", {}, t.order_code))) : null),
+      h("div", {class: "box"}, thread)];
+    if (t.status === "closed") parts.push(h("p", {class: "muted center"}, L("closedNote")));
+    else {
+      const msg = h("textarea", {maxlength: 2000, placeholder: L("reply")});
+      const err = errBox(); const go = h("button", {class: "btn block", type: "submit"}, L("sendMsg"));
+      parts.push(h("form", {class: "form box", novalidate: true, onsubmit: async (ev) => {
+        ev.preventDefault(); err.hidden = true;
+        if (!msg.value.trim()) return;
+        go.disabled = true;
+        try { await api(`/api/tickets/${t.code}/messages`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token, message: msg.value})}); route(); }
+        catch (e) { showErr(err, errText(e)); go.disabled = false; }
+      }}, field(L("reply"), msg), err, go));
+    }
+    const url = `${location.origin}${location.pathname}#/t/${t.code}.${token}`;
+    parts.push(h("div", {class: "box"}, h("b", {}, L("tkLink")), h("div", {style: "height:8px"}), copyBtn(url)));
+    if (t.status !== "closed") poll = setInterval(() => route(true), 20000);
+    return h("div", {class: "wrap"}, h("div", {class: "narrow"}, parts));
+  }
+
+  // ------------------------------------------------------------------ router
+  let busy = 0;
+  async function route(quiet) {
+    clearInterval(poll); poll = null;
+    const raw = (location.hash || "#/").slice(1);
+    const [path, query] = raw.split("?");
+    const qs = new URLSearchParams(query || "");
+    const seg = path.split("/").filter(Boolean);
+    const ticket = ++busy;
+    let node;
+    if (!data) node = wrap(h("p", {class: "empty"}, L("load")));
+    else if (!seg.length) node = pageHome();
+    else if (seg[0] === "all") node = pageList(null);
+    else if (seg[0] === "c") node = pageList(seg[1]);
+    else if (seg[0] === "p") node = pageProduct(seg[1]);
+    else if (seg[0] === "checkout") node = pageCheckout(seg[1]);
+    else if (seg[0] === "orders") node = pageOrders();
+    else if (seg[0] === "o") { const [c, tk] = (seg[1] || "").split("."); node = await pageOrder(c, tk); }
+    else if (seg[0] === "support") node = pageSupport(qs.get("order"));
+    else if (seg[0] === "t") { const [c, tk] = (seg[1] || "").split("."); node = await pageTicket(c, tk); }
+    else node = pageHome();
+    if (ticket !== busy) return;  // a newer navigation won
+    view.replaceChildren(node);
+    renderNav();
+    if (!quiet) window.scrollTo(0, 0);
+    if (inTelegram) { if (seg.length) tg.BackButton.show(); else tg.BackButton.hide(); }
+  }
+
+  // legacy links: ?p=<product id> and #o=CODE.TOKEN
+  function legacy() {
+    const p = params.get("p");
+    if (p && !location.hash) location.replace(`#/p/${p.replace(/\D/g, "")}`);
+    const m = /^#o=([A-Z0-9]{8})(?:\.([A-Za-z0-9_-]{20,64}))?$/.exec(location.hash);
+    if (m) location.replace(`#/o/${m[1]}${m[2] ? "." + m[2] : ""}`);
   }
 
   async function load() {
+    view.replaceChildren(wrap(h("div", {class: "grid", style: "margin-top:20px"}, [1, 2, 3, 4].map(() => h("div", {class: "skel"})))));
+    let r = null;
+    if (API) { try { r = await fetch(API + "/api/catalog", {cache: "no-store"}); } catch (_) { r = null; } if (r && !r.ok) r = null; }
     try {
-      let r = null;
-      if (window.STORE_API) {  // full website: live catalog (with payment methods) from the API
-        try { r = await fetch(window.STORE_API + "/api/catalog", {cache: "no-store"}); } catch (_) { r = null; }
-        if (r && !r.ok) r = null;
-      }
       if (!r) r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
-      if (!r.ok) throw new Error(r.status);
       data = await r.json();
-      // products without any plan yet are hidden; empty categories disappear with them
-      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {
-        products: (c.products || []).filter((p) => (p.plans || []).length)})).filter((c) => c.products.length);
-    } catch (e) {
-      $("empty").hidden = false; $("empty").textContent = L("load"); return;
-    }
-    $("brand").textContent = data.brand || "Store";
-    if (data.bot) { const u = `https://t.me/${data.bot}`; $("tglink").href = u; $("foot-link").href = u;
-      $("foot-link").textContent = "@" + data.bot; }
-    window.Store = {data, lang, L, el, money, moneyEl, dur, inTelegram};
-    if (!inTelegram) {
-      $("how-title").textContent = L("howT");
-      (webShop() ? T[lang].howWeb : T[lang].how).forEach((x) => $("how-steps").append(el("li", "", x)));
-      if (webShop()) $("foot-text").dataset.web = "1";
-      if (window.Shop) window.Shop.init();
-      $("how").hidden = false; $("foot-text").textContent = webShop() ? L("footWeb") : L("foot");
-    }
-    renderChips(); renderList();
-    const want = Number((params.get("p") || "").replace(/\D/g, ""));  // ?p=<product id> opens that product
-    const hit = want && allProducts().find((x) => x.id === want);
-    if (hit) openSheet(hit);
+      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {products: (c.products || []).filter((p) => (p.plans || []).length)}))
+        .filter((c) => c.products.length);
+      data.methods = data.methods || [];
+    } catch (_) { data = null; }
+    if (data) { $("brand").textContent = data.brand || "H&M Store"; document.title = `${data.brand || "H&M Store"} — ${L("heroT").replace(/<[^>]+>/g, "")}`; }
+    renderFooter();
+    legacy();
+    route();
   }
 
   $("q").placeholder = L("search");
-  $("q").addEventListener("input", (e) => { query = e.target.value; renderList(); });
-  document.querySelectorAll("[data-close]").forEach((x) => (x.onclick = closeSheet));
-  $("s-order").onclick = submit;
+  $("q").addEventListener("input", () => { if (!/^#\/(all|c\/)/.test(location.hash)) location.hash = "#/all"; else route(true); });
+  window.addEventListener("hashchange", () => route());
   if (inTelegram) {
     document.body.classList.add("tg");
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor("bg_color"); } catch (_) {}
-    tg.MainButton.onClick(submit);
-    tg.BackButton.onClick(closeSheet);
+    try { tg.setHeaderColor("#0b0d12"); tg.setBackgroundColor("#0b0d12"); } catch (_) {}
+    tg.BackButton.onClick(() => history.length > 1 ? history.back() : (location.hash = "#/"));
   }
+  renderNav();
   load();
 })();
