@@ -359,3 +359,4 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
 .mbuy{background:color-mix(in srgb,#1a0f3d 96%,transparent)}
 .desc,.instr,.perks,.faq p{color:#d9d0f5}
 .wall-row:nth-child(4){animation-direction:reverse;animation-duration:70s;margin-inline-start:-80px}
+.wall-row{will-change:transform}

@@ -15,11 +15,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>/* Telegram's script only inside the Telegram app; other visitors skip it */
+if (/tgWebApp/.test(location.hash + location.search) || (function () { try { return !!sessionStorage.getItem("__telegram__initParams"); } catch (e) { return false; } })() || window.TelegramWebviewProxy || (window.external && "notify" in window.external))
+  document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <header class="hdr">
@@ -33,9 +36,9 @@
 <footer class="ftr" id="ftr"></footer>
 <nav class="tabbar" id="tabbar"></nav>
 <div id="toast" class="toast" hidden></div>
-<script src="config.js?v=23"></script>
+<script src="config.js?v=24"></script>
 <script>/* moved: github.io -> own address (window.SITE_URL in config.js) */
 if (window.SITE_URL && /\.github\.io$/.test(location.hostname)) location.replace(window.SITE_URL.replace(/\/+$/, "") + "/" + location.pathname.replace(/^\/[^/]+\//, "") + location.search + location.hash);</script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

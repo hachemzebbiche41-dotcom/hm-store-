@@ -552,22 +552,43 @@
     if (m) location.replace(`#/o/${m[1]}${m[2] ? "." + m[2] : ""}`);
   }
 
-  async function load() {
-    view.replaceChildren(wrap(h("div", {class: "grid", style: "margin-top:20px"}, [1, 2, 3, 4].map(() => h("div", {class: "skel"})))));
-    let r = null;
-    if (API) { try { r = await fetch(API + "/api/catalog", {cache: "no-store"}); } catch (_) { r = null; } if (r && !r.ok) r = null; }
-    try {
-      if (!r) r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
-      data = await r.json();
-      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {products: (c.products || []).map((p) => Object.assign({plans: []}, p))}))
-        .filter((c) => c.products.length);
-      data.methods = data.methods || [];
-    } catch (_) { data = null; }
-    if (API) setLogo(API + "/api/logo");
+  // catalog: show the last copy from this device at once, then refresh from the server
+  const CAT_KEY = "hm_catalog_v1";
+  function prepare(raw) {
+    const d = raw || {};
+    d.categories = (d.categories || []).map((c) => Object.assign({}, c, {products: (c.products || []).map((p) => Object.assign({plans: []}, p))}))
+      .filter((c) => c.products.length);
+    d.methods = d.methods || [];
+    return d;
+  }
+  function chrome() {
     if (data) { $("brand").textContent = data.brand || "H&M Store"; document.title = `${data.brand || "H&M Store"} — ${L("heroT").replace(/<[^>]+>/g, "")}`; }
     renderFooter();
-    legacy();
-    route();
+  }
+  async function fetchCatalog() {
+    let r = null;
+    if (API) { try { r = await fetch(API + "/api/catalog", {cache: "no-store"}); } catch (_) { r = null; } if (r && !r.ok) r = null; }
+    if (!r) r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
+    return await r.text();
+  }
+  async function load() {
+    if (API) setLogo(API + "/api/logo");
+    let cached = null;
+    try { cached = localStorage.getItem(CAT_KEY); } catch (_) {}
+    if (cached) { try { data = prepare(JSON.parse(cached)); } catch (_) { data = null; cached = null; } }
+    if (data) { chrome(); legacy(); route(); }
+    else view.replaceChildren(wrap(h("div", {class: "grid", style: "margin-top:20px"}, [1, 2, 3, 4].map(() => h("div", {class: "skel"})))));
+    let fresh = null;
+    try { fresh = await fetchCatalog(); JSON.parse(fresh); } catch (_) { fresh = null; }
+    if (fresh && fresh !== cached) {
+      try { localStorage.setItem(CAT_KEY, fresh); } catch (_) {}
+      const first = !data;
+      data = prepare(JSON.parse(fresh));
+      chrome();
+      // re-draw only pages that hold no half-filled form
+      if (first) { legacy(); route(); }
+      else if (/^(#\/?|#\/all|#\/c\/\d+|#\/p\/\d+)?$/.test(location.hash)) route(true);
+    } else if (!data) { chrome(); route(); }
   }
 
   $("q").placeholder = L("search");
@@ -576,7 +597,7 @@
   if (inTelegram) {
     document.body.classList.add("tg");
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor("#0b0d12"); tg.setBackgroundColor("#0b0d12"); } catch (_) {}
+    try { tg.setHeaderColor("#1a0f3d"); tg.setBackgroundColor("#1a0f3d"); } catch (_) {}
     tg.BackButton.onClick(() => history.length > 1 ? history.back() : (location.hash = "#/"));
   }
   renderNav();
