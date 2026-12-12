@@ -25,7 +25,8 @@
   const ST = {pending_payment: "بانتظار الدفع", submitted: "وصل جديد", confirmed: "مؤكد (لازم تسلّم)", delivered: "تم التسليم", rejected: "مرفوض", cancelled: "ملغى"};
   const TK = {open: "مفتوحة", answered: "تم الرد", closed: "مغلقة"};
   const ERR = {bad_password: "كلمة السر غالطة", too_many_attempts: "محاولات كثيرة، استنى 15 دقيقة", panel_disabled: "لوحة التحكم مازال ما تفعّلتش (ADMIN_PASSWORD)",
-    already_processed: "الطلب تبدّل من قبل، حدّث الصفحة", delivery_required: "اكتب معلومات الحساب", unauthorized: "انتهت الجلسة، ادخل من جديد"};
+    already_processed: "الطلب تبدّل من قبل، حدّث الصفحة", bad_price: "السعر غالط", bad_name: "اكتب اسم الخطة", bad_days: "عدد الأيام غالط",
+    plan_syncing: "هذي الخطة جديدة، استنى دقيقتين حتى يسجلها البوت", nothing_to_change: "ما بدلت والو", catalog_not_ready: "البوت مازال ما بعثش المنتجات", delivery_required: "اكتب معلومات الحساب", unauthorized: "انتهت الجلسة، ادخل من جديد"};
 
   async function api(path, opt = {}) {
     const headers = Object.assign({}, opt.headers || {}, tok ? {authorization: `Bearer ${tok}`} : {});
@@ -64,12 +65,13 @@
       h("button", {class: "btn ghost", type: "button", onclick: logout}, "خروج"));
     const main = h("div", {class: "tabs"},
       h("button", {class: tab === "orders" ? "on" : "", onclick: () => { tab = "orders"; filter = "submitted"; sel = null; render(); }}, "🧾 الطلبات"),
-      h("button", {class: tab === "tickets" ? "on" : "", onclick: () => { tab = "tickets"; filter = "open"; sel = null; render(); }}, "🎫 المشاكل / التذاكر"));
+      h("button", {class: tab === "tickets" ? "on" : "", onclick: () => { tab = "tickets"; filter = "open"; sel = null; render(); }}, "🎫 المشاكل / التذاكر"),
+      h("button", {class: tab === "prices" ? "on" : "", onclick: () => { tab = "prices"; filter = ""; sel = null; render(); }}, "💰 الأسعار والمنتجات"));
     const body = h("div", {}, h("p", {class: "muted"}, "…"));
     app.append(top, main, body);
-    try { body.replaceWith(tab === "orders" ? await ordersView() : await ticketsView()); }
+    try { body.replaceWith(tab === "orders" ? await ordersView() : tab === "prices" ? await pricesView() : await ticketsView()); }
     catch (e) { body.replaceChildren(h("p", {class: "err"}, errText(e))); }
-    timer = setInterval(() => { if (!document.querySelector("textarea:focus, input:focus")) render(); }, 30000);
+    if (tab !== "prices") timer = setInterval(() => { if (!document.querySelector("textarea:focus, input:focus")) render(); }, 30000);
   }
 
   function filters(list, counts) {
@@ -169,6 +171,70 @@
             catch (x) { toast(errText(x)); } }}, "✔️ إغلاق التذكرة"))));
     }
     return box;
+  }
+
+
+  // ------------------------------------------------------------------ prices (v1.9)
+  async function pricesView() {
+    const cat = await api("/api/admin/catalog");
+    const q = h("input", {type: "search", placeholder: "🔎 ابحث على منتج…", style: "width:100%"});
+    const save = async (path, body, ok) => {
+      try { await api(path, {method: "POST", body: JSON.stringify(body)}); toast(ok); render(); }
+      catch (e) { toast(errText(e)); }
+    };
+    const planRow = (pl) => {
+      const name = h("input", {type: "text", value: pl.name, maxlength: 64, dir: "auto"});
+      const days = h("input", {type: "number", value: pl.days, min: 0, max: 3650, dir: "ltr", style: "width:80px"});
+      const price = h("input", {type: "text", inputmode: "decimal", value: pl.price, dir: "ltr", style: "width:110px"});
+      const old = h("input", {type: "text", inputmode: "decimal", value: pl.old || "", dir: "ltr", placeholder: "—", style: "width:110px"});
+      const pending = pl.pending || pl.id >= 1000000000;
+      return h("div", {class: "prow"},
+        h("label", {class: "pf grow"}, h("small", {}, "الخطة"), name),
+        h("label", {class: "pf"}, h("small", {}, "أيام"), days),
+        h("label", {class: "pf"}, h("small", {}, "السعر DZD"), price),
+        h("label", {class: "pf"}, h("small", {}, "السعر القديم"), old),
+        h("div", {class: "pbtns"},
+          pl.id >= 1000000000 ? h("span", {class: "pill"}, "⏳ يتسجّل") : [
+            h("button", {class: "btn", type: "button", onclick: () => {
+              const b = {};
+              if (name.value.trim() !== pl.name) b.name = name.value;
+              if (Number(days.value) !== pl.days) b.days = Number(days.value);
+              if (price.value.trim() !== String(pl.price)) b.price = price.value;
+              if (old.value.trim() !== String(pl.old || "")) b.old = old.value.trim() || null;
+              if (!Object.keys(b).length) return toast(ERR.nothing_to_change);
+              save(`/api/admin/catalog/plans/${pl.id}`, b, "تسجّل ✅ (يتزامن مع البوت خلال دقيقتين)");
+            }}, "حفظ"),
+            h("button", {class: "btn red", type: "button", title: "إخفاء", onclick: () => {
+              if (confirm(`نخبّي "${pl.name}" من الموقع والبوت؟`)) save(`/api/admin/catalog/plans/${pl.id}`, {action: "hide"}, "تخبّات");
+            }}, "🙈")],
+          pending && pl.id < 1000000000 ? h("span", {class: "pill"}, "⏳") : null));
+    };
+    const addForm = (p) => {
+      const name = h("input", {type: "text", maxlength: 64, placeholder: "1 Month", dir: "auto"});
+      const days = h("input", {type: "number", value: 30, min: 0, max: 3650, dir: "ltr", style: "width:80px"});
+      const price = h("input", {type: "text", inputmode: "decimal", dir: "ltr", placeholder: "1000", style: "width:110px"});
+      const old = h("input", {type: "text", inputmode: "decimal", dir: "ltr", placeholder: "—", style: "width:110px"});
+      return h("form", {class: "prow add", onsubmit: (e) => { e.preventDefault();
+        save("/api/admin/catalog/plans", {product_id: p.id, name: name.value, days: Number(days.value), price: price.value, old: old.value.trim() || null}, "تزادت الخطة ✅"); }},
+        h("label", {class: "pf grow"}, h("small", {}, "➕ خطة جديدة"), name),
+        h("label", {class: "pf"}, h("small", {}, "أيام"), days),
+        h("label", {class: "pf"}, h("small", {}, "السعر DZD"), price),
+        h("label", {class: "pf"}, h("small", {}, "السعر القديم"), old),
+        h("div", {class: "pbtns"}, h("button", {class: "btn green", type: "submit"}, "زيد")));
+    };
+    const blocks = [];
+    for (const c of cat.categories || []) for (const p of c.products || []) {
+      const el = h("details", {class: "box pprod"}, h("summary", {},
+        h("b", {}, p.name), " ", h("small", {class: "muted"}, `${c.emoji} ${c.name}`), " ",
+        h("span", {class: "pill " + ((p.plans || []).length ? "delivered" : "open")}, (p.plans || []).length ? `${p.plans.length} خطط` : "بلا سعر")),
+        h("div", {class: "plist"}, (p.plans || []).map(planRow), addForm(p)));
+      el.dataset.q = `${p.name} ${c.name}`.toLowerCase();
+      blocks.push(el);
+    }
+    q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); blocks.forEach((b) => (b.hidden = v && !b.dataset.q.includes(v))); });
+    return h("div", {},
+      h("p", {class: "muted"}, "بدّل السعر واضغط حفظ: يبان في الموقع ديراكت، والبوت يسجلو عندو خلال دقيقتين ويبعثلك رسالة في تيليغرام. المنتجات الجداد ولا الأقسام زيدهم من البوت (/admin)."),
+      h("div", {style: "margin:10px 0"}, q), h("div", {class: "rlist"}, blocks));
   }
 
   render();

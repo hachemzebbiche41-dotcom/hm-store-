@@ -24,7 +24,7 @@
     q3: "واش لازم يكون عندي تيليغرام؟", a3: "لا. تقدر تطلب وتدفع وتتبع طلبك وتحل تذكرة دعم كامل من الموقع.",
     q4: "وإذا كان مشكل في الحساب؟", a4: "افتح تذكرة من صفحة الدعم ولا راسلنا في تيليغرام، ونحلوها في أقرب وقت.",
     plans: "اختار الخطة", buy: "اشتري الآن", total: "المجموع", perk1: "تسليم يدوي غالباً خلال ساعة بعد تأكيد الدفع",
-    perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "ما كاينش خطط متاحة دروك.",
+    perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "السعر تاع هذا المنتج نعطيوهولك مباشرة، راسلنا.", soon: "قريباً", ask: "اسأل عن السعر", price: "السعر", askTg: "✈️ اسأل في تيليغرام",
     life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", pick: "اختار خطة",
     checkout: "إتمام الطلب", name: "الاسم الكامل", phone: "رقم الهاتف", method: "طريقة الدفع", next: "متابعة للدفع",
     order: "الطلب", pay: "حوّل المبلغ بالضبط ومن بعد ارفع صورة الوصل", copy: "نسخ", copied: "تم النسخ ✓",
@@ -69,7 +69,7 @@
     q3: "Do I need Telegram?", a3: "No. You can order, pay, track and open a support ticket entirely on the website.",
     q4: "What if the account has a problem?", a4: "Open a ticket from the Support page or message us on Telegram.",
     plans: "Choose a plan", buy: "Buy now", total: "Total", perk1: "Manual delivery, usually within 1 hour of payment",
-    perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "No plans available right now.",
+    perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "Ask us for this product's price.", soon: "Soon", ask: "Ask for price", price: "Price", askTg: "✈️ Ask on Telegram",
     life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", pick: "Pick a plan",
     checkout: "Checkout", name: "Full name", phone: "Phone number", method: "Payment method", next: "Continue to payment",
     order: "Order", pay: "Send the exact amount, then upload a photo of the receipt", copy: "Copy", copied: "Copied ✓",
@@ -125,6 +125,12 @@
   const toast = (text) => { const t = $("toast"); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2400); };
   const copyBtn = (value) => h("button", {class: "copy", type: "button", onclick: async () => {
     try { await navigator.clipboard.writeText(value); toast(L("copied")); } catch (_) { toast(value); } }}, L("copy"));
+
+  function setLogo(src) {
+    const img = new Image();
+    img.onload = () => document.querySelectorAll(".logo-mark").forEach((m) => { m.classList.add("img"); m.replaceChildren(img.cloneNode()); });
+    img.alt = ""; img.src = src;
+  }
 
   // ------------------------------------------------------------------ brand tiles
   const BRANDS = [
@@ -207,12 +213,14 @@
   function productCard(p) {
     const art = h("div", {class: "art"}, tile(p.name));
     art.style.background = artBg(p.name);
-    if (!available(p)) art.append(h("span", {class: "tag"}, L("out")));
+    if (!p.plans.length) art.append(h("span", {class: "tag"}, L("soon")));
+    else if (!available(p)) art.append(h("span", {class: "tag"}, L("out")));
     else if (p.plans.some((x) => x.old)) art.append(h("span", {class: "tag hot"}, L("deal")));
     return h("a", {class: "card", href: `#/p/${p.id}`}, art,
       h("div", {class: "body"}, h("div", {class: "name"}, p.name), h("div", {class: "sub"}, `${p.cat.emoji} ${p.cat.name}`),
-        h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("from")), h("div", {class: "price"}, moneyEl(minPrice(p)))),
-          h("span", {class: "fast"}, L("fast")))));
+        p.plans.length ? h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("from")), h("div", {class: "price"}, moneyEl(minPrice(p)))),
+          h("span", {class: "fast"}, L("fast")))
+          : h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("price")), h("div", {class: "price soon"}, L("ask"))), h("span", {class: "fast"}, "💬"))));
   }
   const grid = (items) => items.length ? h("div", {class: "grid"}, items.map(productCard)) : h("p", {class: "empty"}, L("none"));
   const secHead = (title, link) => h("div", {class: "sec-h"}, h("h2", {}, title), link ? h("a", {href: link}, L("seeAll") + " ›") : null);
@@ -235,7 +243,7 @@
   function pageHome() {
     const ps = products();
     const featured = ps.filter((p) => p.featured && available(p));
-    const popular = (featured.length >= 4 ? featured : ps.filter(available)).slice(0, 8);
+    const popular = (featured.length >= 4 ? featured : ps.filter(available).concat(ps.filter((p) => !available(p)))).slice(0, 8);
     const heroLogos = h("div", {class: "hero-logos"}, ps.slice(0, 6).map((p) => tile(p.name)));
     return wrap(
       h("section", {class: "hero"}, h("h1", {html: L("heroT")}), h("p", {}, L("heroP")),
@@ -282,7 +290,9 @@
       h("button", {class: "plan", type: "button", role: "radio", "aria-checked": "false", "data-id": pl.id, disabled: !pl.ok,
         onclick: () => { chosen = pl; update(); }},
         h("span", {class: "dot"}), h("span", {class: "pm"}, h("b", {}, pl.name), h("small", {}, pl.ok ? dur(pl.days) : L("out"))),
-        h("span", {class: "pr"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)))) : h("p", {class: "muted"}, L("noplans")));
+        h("span", {class: "pr"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)))) : h("div", {}, h("p", {class: "muted", style: "margin:0 0 12px"}, L("noplans")),
+        supportUrl() ? h("a", {class: "btn tg block", href: supportUrl(), target: "_blank", rel: "noopener"}, L("askTg")) : null,
+        h("a", {class: "btn ghost block", style: "margin-top:8px", href: `#/support`}, "🎫 " + L("tkT"))));
     const buy = () => { if (chosen) startOrder(p, chosen); };
     const b1 = h("button", {class: "btn block desktop", type: "button", onclick: buy}); buyBtns.push(b1);
     const b2 = h("button", {class: "btn", type: "button", onclick: buy}); buyBtns.push(b2);
@@ -296,8 +306,8 @@
           p.desc ? h("p", {class: "desc"}, p.desc) : null,
           h("div", {class: "box"}, h("ul", {class: "perks"}, ["perk1", "perk2", "perk3"].map((k) => h("li", {}, "✅", L(k)))))),
         h("div", {class: "buy"}, h("div", {class: "box"}, h("h3", {}, L("plans")), planBox),
-          h("div", {class: "box"}, h("div", {class: "total"}, h("small", {}, L("total")), totalEl), h("div", {style: "height:12px"}), b1))),
-      h("div", {class: "mbuy"}, mp, b2));
+          p.plans.length ? h("div", {class: "box"}, h("div", {class: "total"}, h("small", {}, L("total")), totalEl), h("div", {style: "height:12px"}), b1) : null)),
+      p.plans.length ? h("div", {class: "mbuy"}, mp, b2) : null);
     update();
     return page;
   }
@@ -533,10 +543,11 @@
     try {
       if (!r) r = await fetch("catalog.json?t=" + Date.now(), {cache: "no-store"});
       data = await r.json();
-      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {products: (c.products || []).filter((p) => (p.plans || []).length)}))
+      data.categories = (data.categories || []).map((c) => Object.assign({}, c, {products: (c.products || []).map((p) => Object.assign({plans: []}, p))}))
         .filter((c) => c.products.length);
       data.methods = data.methods || [];
     } catch (_) { data = null; }
+    if (API) setLogo(API + "/api/logo");
     if (data) { $("brand").textContent = data.brand || "H&M Store"; document.title = `${data.brand || "H&M Store"} — ${L("heroT").replace(/<[^>]+>/g, "")}`; }
     renderFooter();
     legacy();

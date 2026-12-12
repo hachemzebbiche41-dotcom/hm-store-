@@ -242,3 +242,7 @@ bdi{unicode-bidi:isolate}
 
 /* ---------- inside Telegram (Mini App) ---------- */
 body.tg .hnav,body.tg .ftr .tgonly-hide{display:none}
+/* v1.9: bot logo, "ask for price" products */
+.logo-mark.img{padding:0;overflow:hidden;background:none;box-shadow:0 6px 18px #0006}
+.logo-mark.img img{width:100%;height:100%;object-fit:cover;display:block}
+.card .price.soon{color:var(--muted);font-size:14px}
