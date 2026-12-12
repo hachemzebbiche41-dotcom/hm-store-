@@ -31,6 +31,8 @@
 <nav class="tabbar" id="tabbar"></nav>
 <div id="toast" class="toast" hidden></div>
 <script src="config.js?v=20"></script>
+<script>/* moved: github.io -> own address (window.SITE_URL in config.js) */
+if (window.SITE_URL && /\.github\.io$/.test(location.hostname)) location.replace(window.SITE_URL.replace(/\/+$/, "") + "/" + location.pathname.replace(/^\/[^/]+\//, "") + location.search + location.hash);</script>
 <script src="app.js?v=20"></script>
 </body>
 </html>

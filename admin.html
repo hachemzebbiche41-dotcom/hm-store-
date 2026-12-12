@@ -48,6 +48,8 @@ textarea.big{min-height:110px}
 <main id="app" class="adm"></main>
 <div class="toast" id="toast" hidden></div>
 <script src="config.js?v=20"></script>
+<script>/* moved: github.io -> own address (window.SITE_URL in config.js) */
+if (window.SITE_URL && /\.github\.io$/.test(location.hostname)) location.replace(window.SITE_URL.replace(/\/+$/, "") + "/" + location.pathname.replace(/^\/[^/]+\//, "") + location.search + location.hash);</script>
 <script src="admin.js?v=20"></script>
 </body>
 </html>
