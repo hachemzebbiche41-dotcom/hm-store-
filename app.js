@@ -134,21 +134,22 @@
 
   // ------------------------------------------------------------------ brand tiles
   const BRANDS = [
-    [/netflix/i, "#E50914", "#fff", "N"], [/spotify/i, "#1DB954", "#06210f", "♫"], [/chatgpt|openai/i, "#10A37F", "#fff", "✦"],
-    [/telegram/i, "#229ED9", "#fff", "✈"], [/snapchat/i, "#FFFC00", "#111", "👻"], [/crunchyroll/i, "#F47521", "#fff", "C"],
-    [/prime/i, "#00A8E1", "#fff", "▶"], [/notion/i, "#ffffff", "#111", "N"], [/capcut/i, "#111111", "#fff", "✂"],
-    [/canva/i, "#00C4CC", "#fff", "C"], [/claude/i, "#D97757", "#fff", "✺"], [/nord/i, "#4687FF", "#fff", "N"],
-    [/duolingo/i, "#58CC02", "#fff", "🦉"], [/figma/i, "#A259FF", "#fff", "F"], [/free ?fire/i, "#F2A900", "#111", "🔥"],
-    [/pubg/i, "#F2A900", "#111", "UC"], [/call of duty|cod/i, "#1b1b1b", "#fff", "CP"], [/efootball/i, "#0033A0", "#fff", "⚽"],
-    [/google play/i, "#01875F", "#fff", "▶"], [/app store|itunes/i, "#0D96F6", "#fff", ""], [/playstation/i, "#003791", "#fff", "PS"],
-    [/steam/i, "#171A21", "#fff", "S"], [/manus/i, "#222", "#fff", "M"], [/runway/i, "#111", "#fff", "R"], [/replit/i, "#F26207", "#fff", "R"],
+    [/netflix/i, "#E50914", "#fff", "N", "netflix"], [/spotify/i, "#1DB954", "#06210f", "♫", "spotify"], [/chatgpt|openai/i, "#10A37F", "#fff", "✦", "openai"],
+    [/telegram/i, "#229ED9", "#fff", "✈", "telegram"], [/snapchat/i, "#FFFC00", "#111", "👻", "snapchat"], [/crunchyroll/i, "#F47521", "#fff", "C", "crunchyroll"],
+    [/prime/i, "#00A8E1", "#fff", "▶"], [/notion/i, "#ffffff", "#111", "N", "notion"], [/capcut/i, "#111111", "#fff", "✂", "capcut"],
+    [/canva/i, "#00C4CC", "#fff", "C"], [/claude/i, "#D97757", "#fff", "✺", "claude"], [/nord/i, "#4687FF", "#fff", "N", "nordvpn"],
+    [/duolingo/i, "#58CC02", "#fff", "🦉", "duolingo"], [/figma/i, "#A259FF", "#fff", "F", "figma"], [/free ?fire/i, "#F2A900", "#111", "🔥"],
+    [/pubg/i, "#F2A900", "#111", "UC", "pubg"], [/call of duty|cod/i, "#1b1b1b", "#fff", "CP", "activision"], [/efootball/i, "#0033A0", "#fff", "⚽", "konami"],
+    [/google play/i, "#01875F", "#fff", "▶", "googleplay"], [/app store|itunes/i, "#0D96F6", "#fff", "", "appstore"], [/playstation/i, "#003791", "#fff", "PS", "playstation"],
+    [/steam/i, "#2A475E", "#fff", "S", "steam"], [/manus/i, "#222", "#fff", "M", "manus"], [/runway/i, "#111", "#fff", "R", "runway"], [/replit/i, "#F26207", "#fff", "R", "replit"],
   ];
   function brandOf(name) {
-    for (const [re, bg, fg, mark] of BRANDS) if (re.test(name)) return {bg, fg, mark: mark || [...name][0]};
+    for (const [re, bg, fg, mark, icon] of BRANDS) if (re.test(name)) return {bg, fg, mark: mark || [...name][0], icon};
     const pal = ["#e5484d", "#3e63dd", "#8e4ec6", "#12a594", "#f76b15", "#d6409f"];
     return {bg: pal[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % pal.length], fg: "#fff", mark: [...name.trim()][0] || "?"};
   }
-  const tile = (name, cls = "") => { const b = brandOf(name); const t = h("span", {class: "tile " + cls}, b.mark);
+  const tile = (name, cls = "") => { const b = brandOf(name);
+    const t = h("span", {class: "tile " + cls}, b.icon ? h("i", {class: "ico", style: `--ico:url("icons/${b.icon}.svg")`, "aria-hidden": "true"}) : b.mark);
     t.style.background = b.bg; t.style.color = b.fg; return t; };
   const artBg = (name) => { const b = brandOf(name);
     return `radial-gradient(120% 90% at 50% 0%, ${b.bg}55, transparent 70%), linear-gradient(180deg, #1a1f2b, #141821)`; };
