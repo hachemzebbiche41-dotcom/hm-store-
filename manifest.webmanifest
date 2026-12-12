@@ -1,7 +1,7 @@
 {
  "name": "H&M Store",
  "short_name": "H&M Store",
- "description": "اشتراكات رقمية: Netflix، Spotify، ChatGPT وغيرها — الطلب عبر تيليغرام",
+ "description": "كل اشتراكاتك في بلاصة وحدة، بالدينار",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
