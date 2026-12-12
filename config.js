@@ -1,2 +1,1 @@
-// Address of the store API (Cloudflare Worker). Empty = the site only shows products and orders go through Telegram.
-window.STORE_API = "";
+window.STORE_API = "https://hm-store-api.hm-store.workers.dev";
