@@ -186,7 +186,7 @@
     let r;
     try { r = await fetch(API + path, opts); } catch (_) { throw new Error("e_net"); }
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error("e_" + (body.error || "server"));
+    if (!r.ok) { const e = new Error("e_" + (body.error || "server")); e.detail = body.detail; throw e; }
     return body;
   }
   const errText = (e) => { const k = e && e.message; return TX[k] || AR[k] ? L(k) : L("e_server"); };
@@ -431,7 +431,7 @@
       err.hidden = true; btns.forEach((b) => { b.disabled = true; }); e.currentTarget.textContent = L("cardGo");
       try { const r = await api(`/api/orders/${o.code}/pay`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token, via})});
         location.href = r.url; }
-      catch (ex) { showErr(err, errText(ex)); btns.forEach((b, i) => { b.disabled = false; b.textContent = i ? L("payCib") : L("payEd"); }); }
+      catch (ex) { showErr(err, errText(ex) + (m.test && ex.detail ? ` (${ex.detail})` : "")); btns.forEach((b, i) => { b.disabled = false; b.textContent = i ? L("payCib") : L("payEd"); }); }
     }}, "💳 " + label));
     btns[1].classList.add("ghost");
     return h("div", {class: "box"}, h("h3", {}, `💳 ${L("cardT")}`), h("p", {class: "muted", style: "margin:0 0 12px"}, L("cardP")),
