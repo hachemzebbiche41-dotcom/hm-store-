@@ -142,6 +142,16 @@
     [/pubg/i, "#F2A900", "#111", "UC", "pubg"], [/call of duty|cod/i, "#1b1b1b", "#fff", "CP", "activision"], [/efootball/i, "#0033A0", "#fff", "⚽", "konami"],
     [/google play/i, "#01875F", "#fff", "▶", "googleplay"], [/app store|itunes/i, "#0D96F6", "#fff", "", "appstore"], [/playstation/i, "#003791", "#fff", "PS", "playstation"],
     [/steam/i, "#2A475E", "#fff", "S", "steam"], [/manus/i, "#222", "#fff", "M", "manus"], [/runway/i, "#111", "#fff", "R", "runway"], [/replit/i, "#F26207", "#fff", "R", "replit"],
+    [/gemini/i, "#1C69FF", "#fff", "G", "gemini"], [/grok/i, "#111", "#fff", "X", "grok"], [/copilot/i, "#111", "#fff", "C", "githubcopilot"],
+    [/lovable/i, "#F0386B", "#fff", "♥", "lovable"], [/bolt/i, "#111", "#fff", "b"], [/eleven ?labs/i, "#111", "#fff", "11", "elevenlabs"],
+    [/heygen/i, "#7559FF", "#fff", "H"], [/gamma/i, "#6C4CF1", "#fff", "G"], [/beautiful/i, "#2D2D7F", "#fff", "B"],
+    [/wispr/i, "#1a1a1a", "#fff", "W"], [/n8n/i, "#EA4B71", "#fff", "n", "n8n"], [/warp/i, "#01A4FF", "#fff", "W", "warp"],
+    [/youtube/i, "#FF0000", "#fff", "▶", "youtube"], [/disney/i, "#113CCF", "#fff", "D"], [/shahid/i, "#1BB76E", "#fff", "S"],
+    [/coursera/i, "#0056D2", "#fff", "C", "coursera"], [/udemy/i, "#A435F0", "#fff", "U", "udemy"], [/linkedin/i, "#0A66C2", "#fff", "in"],
+    [/open english/i, "#F15A29", "#fff", "E"], [/microsoft|office/i, "#0078D4", "#fff", "M", "microsoft"], [/adobe/i, "#FA0F00", "#fff", "A", "adobe"],
+    [/google/i, "#4285F4", "#fff", "G", "google"], [/picsart/i, "#C209C1", "#fff", "P", "picsart"], [/ilovepdf/i, "#E5322D", "#fff", "♥", "ilovepdf"],
+    [/quillbot/i, "#499557", "#fff", "Q"], [/zoom/i, "#0B5CFF", "#fff", "Z", "zoom"], [/jetbrains/i, "#000", "#fff", "JB", "jetbrains"],
+    [/autodesk/i, "#0696D7", "#fff", "A", "autodesk"], [/corel/i, "#3DA53B", "#fff", "C", "coreldraw"],
   ];
   function brandOf(name) {
     for (const [re, bg, fg, mark, icon] of BRANDS) if (re.test(name)) return {bg, fg, mark: mark || [...name][0], icon};
