@@ -11,7 +11,7 @@
   // ------------------------------------------------------------------ texts
   const AR = {
     search: "ابحث عن Netflix، ChatGPT، Spotify…", home: "الرئيسية", cats: "الأقسام", orders: "طلباتي", support: "الدعم",
-    heroT: "اشتراكاتك الرقمية <em>بالدينار الجزائري</em>", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
+    heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
     browse: "تصفح المنتجات", howBtn: "كيفاش نطلب؟",
     t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "BaridiMob / CCP / Binance", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
     allCats: "كل الأقسام", popular: "الأكثر طلباً", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
@@ -56,7 +56,7 @@
   };
   const EN = {
     search: "Search Netflix, ChatGPT, Spotify…", home: "Home", cats: "Categories", orders: "My orders", support: "Support",
-    heroT: "Digital subscriptions <em>in Algerian dinar</em>", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay with BaridiMob or Binance, get your account within an hour.",
+    heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay with BaridiMob or Binance, get your account within an hour.",
     browse: "Browse products", howBtn: "How it works",
     t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "BaridiMob / CCP / Binance", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
     allCats: "All categories", popular: "Best sellers", all: "All products", seeAll: "See all", products: "{n} products",
@@ -162,7 +162,7 @@
     const t = h("span", {class: "tile " + cls}, b.icon ? h("i", {class: "ico", style: `--ico:url("icons/${b.icon}.svg")`, "aria-hidden": "true"}) : b.mark);
     t.style.background = b.bg; t.style.color = b.fg; return t; };
   const artBg = (name) => { const b = brandOf(name);
-    return `radial-gradient(120% 90% at 50% 0%, ${b.bg}55, transparent 70%), linear-gradient(180deg, #1a1f2b, #141821)`; };
+    return `radial-gradient(90% 120% at 100% 0%, ${b.bg}, transparent 72%), linear-gradient(150deg, color-mix(in srgb, ${b.bg} 62%, #1a0f3d), #241352)`; };
 
   // ------------------------------------------------------------------ data
   let data = null;
@@ -254,12 +254,17 @@
   function pageHome() {
     const ps = products();
     const featured = ps.filter((p) => p.featured && available(p));
-    const popular = (featured.length >= 4 ? featured : ps.filter(available).concat(ps.filter((p) => !available(p)))).slice(0, 8);
-    const heroLogos = h("div", {class: "hero-logos"}, ps.slice(0, 6).map((p) => tile(p.name)));
+    const popular = (featured.length >= 4 ? featured : ps.filter(available).concat(ps.filter((p) => !available(p)))).slice(0, 12);
+    // logo wall: every brand we sell, in four drifting rows
+    const seen = new Set(), brands = ps.filter((p) => { const k = brandOf(p.name).bg + brandOf(p.name).mark; return !seen.has(k) && seen.add(k); });
+    const rows = [0, 1, 2, 3].map((r) => { const part = brands.filter((_, i) => i % 4 === r); const set = part.concat(part).concat(part);
+      return h("div", {class: "wall-row"}, set.map((p) => h("a", {href: `#/p/${p.id}`, tabindex: "-1", title: p.name}, tile(p.name)))); });
+    const heroLogos = h("div", {class: "hero-wall", "aria-hidden": "true"}, h("div", {class: "wall-tilt"}, rows));
     return wrap(
-      h("section", {class: "hero"}, h("h1", {html: L("heroT")}), h("p", {}, L("heroP")),
+      h("section", {class: "hero"}, h("div", {class: "hero-copy"}, h("span", {class: "hero-count"}, L("products", {n: ps.length})),
+        h("h1", {}, L("heroT")), h("p", {}, L("heroP")),
         h("div", {class: "hero-cta"}, h("a", {class: "btn", href: "#/all"}, L("browse")),
-          h("a", {class: "btn ghost", href: "#how", onclick: (e) => { e.preventDefault(); $("how").scrollIntoView({behavior: "smooth"}); }}, L("howBtn"))),
+          h("a", {class: "btn ghost", href: "#how", onclick: (e) => { e.preventDefault(); $("how").scrollIntoView({behavior: "smooth"}); }}, L("howBtn")))),
         heroLogos),
       h("div", {class: "trust"}, ...[["⚡", "t1"], ["🏦", "t2"], ["🛡️", "t3"], ["💬", "t4"]].map(([e, k]) =>
         h("div", {}, h("span", {}, e), h("div", {}, h("b", {}, L(k)), h("small", {}, L(k + "s")))))),
