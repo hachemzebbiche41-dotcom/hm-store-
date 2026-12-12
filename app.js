@@ -33,6 +33,9 @@
     link: "احفظ رابط طلبك", tkLink: "احفظ رابط التذكرة باش ترجع تشوف الرد", linkHint: "هذا الرابط يوريك طلبك والحساب كي يتسلم، حتى من جهاز آخر.", delivery: "🎉 معلومات طلبك",
     st_pending_payment: "بانتظار الدفع", st_submitted: "الوصل وصل، قيد المراجعة", st_confirmed: "الدفع تأكد، راهو يتحضر",
     st_delivered: "تم التسليم", st_rejected: "مرفوض", st_cancelled: "ملغى",
+    cardT: "ادفع بالبطاقة", cardP: "تخلص في صفحة Chargily الآمنة، والطلب يتأكد وحدو.", payEd: "EDAHABIA (بريد الجزائر)", payCib: "CIB (البنك)",
+    cardTest: "وضع التجربة: ما تخلصش بدراهم حقيقية.", cardChecking: "راهو يتأكد الدفع… الصفحة تتحدث وحدها.", cardFailed: "الدفع ما كملش. عاود جرب ولا بدّل البطاقة.",
+    cardGo: "راك تتحول لصفحة الدفع…", e_card_unavailable: "الدفع بالبطاقة ما راهوش متوفر دروك. عاود بعد شوية ولا اتصل بالدعم.", e_card_disabled: "الدفع بالبطاقة مطفي.",
     s1: "الطلب", s2: "الدفع", s3: "التأكيد", s4: "التسليم", wait: "غالباً خلال ساعة. الصفحة تتحدث وحدها.",
     myEmpty: "ما عندك حتى طلب على هذا الجهاز.", needHelp: "عندك مشكل في هذا الطلب؟",
     supT: "مركز الدعم", supP: "عندك سؤال ولا مشكل في حساب؟ احنا هنا.", tgT: "راسلنا في تيليغرام", tgP: "الأسرع: رد غالباً في دقائق.",
@@ -78,6 +81,9 @@
     link: "Save your order link", tkLink: "Save this ticket link to check replies later", linkHint: "This link shows your order and account once delivered, even on another device.", delivery: "🎉 Your order details",
     st_pending_payment: "Awaiting payment", st_submitted: "Receipt received, being checked", st_confirmed: "Payment confirmed, being prepared",
     st_delivered: "Delivered", st_rejected: "Rejected", st_cancelled: "Cancelled",
+    cardT: "Pay by card", cardP: "You pay on Chargily's secure page and the order is confirmed automatically.", payEd: "EDAHABIA (Algérie Poste)", payCib: "CIB (bank card)",
+    cardTest: "Test mode: no real money is charged.", cardChecking: "Checking your payment… this page updates by itself.", cardFailed: "The payment didn't go through. Try again or use another card.",
+    cardGo: "Taking you to the payment page…", e_card_unavailable: "Card payment isn't available right now. Try again shortly or contact support.", e_card_disabled: "Card payment is turned off.",
     s1: "Order", s2: "Payment", s3: "Check", s4: "Delivery", wait: "Usually within 1 hour. This page updates by itself.",
     myEmpty: "No orders on this device yet.", needHelp: "Problem with this order?",
     supT: "Support center", supP: "A question or a problem with an account? We're here.", tgT: "Message us on Telegram", tgP: "Fastest: replies usually within minutes.",
@@ -380,7 +386,7 @@
   }
 
   let poll = null;
-  async function pageOrder(code, token) {
+  async function pageOrder(code, token, qs) {
     if (token && !ORD.token(code)) ORD.put({code, token, product: code, plan: "", amount: "0", at: Date.now()});
     token = token || ORD.token(code);
     if (!token) return pageOrders();
@@ -397,7 +403,11 @@
       n ? h("ol", {class: "steps"}, ["s1", "s2", "s3", "s4"].map((k, i) => h("li", {class: i < n - (o.status === "delivered" ? 0 : 1) ? "done" : i === n - 1 ? "now" : ""}, L(k)))) : null,
       h("p", {class: "status st-" + o.status}, L("st_" + o.status)),
     ];
-    if (o.status === "pending_payment" && o.method_info) parts.push(payBox(o, token));
+    const back = qs && qs.get("paid");
+    if (o.status === "pending_payment" && o.method_info && o.method_info.card) {
+      if (back === "1") parts.push(h("p", {class: "muted center"}, L("cardChecking")));
+      else { if (back === "0") parts.push(h("p", {class: "err"}, L("cardFailed"))); parts.push(cardBox(o, token)); }
+    } else if (o.status === "pending_payment" && o.method_info) parts.push(payBox(o, token));
     if (o.status === "submitted" || o.status === "confirmed") parts.push(h("p", {class: "muted center"}, L("wait")));
     if (o.status === "rejected" && o.note) parts.push(h("div", {class: "box"}, o.note));
     if (o.status === "delivered" && o.delivery) parts.push(h("div", {class: "box delivery"}, h("h3", {}, L("delivery")), h("pre", {}, o.delivery), h("div", {style: "height:10px"}), copyBtn(o.delivery)));
@@ -410,7 +420,24 @@
       catch (e) { toast(errText(e)); } }}, L("cancel")));
     parts.push(actions);
     if (o.status === "submitted" || o.status === "confirmed") poll = setInterval(() => route(true), 20000);
+    else if (o.status === "pending_payment" && back === "1") poll = setInterval(() => route(true), 5000);
     return h("div", {class: "wrap"}, h("div", {class: "narrow"}, parts));
+  }
+
+  function cardBox(o, token) {
+    const m = o.method_info;
+    const err = errBox();
+    const btns = [["edahabia", L("payEd")], ["cib", L("payCib")]].map(([via, label]) => h("button", {class: "btn block", type: "button", onclick: async (e) => {
+      err.hidden = true; btns.forEach((b) => { b.disabled = true; }); e.currentTarget.textContent = L("cardGo");
+      try { const r = await api(`/api/orders/${o.code}/pay`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token, via})});
+        location.href = r.url; }
+      catch (ex) { showErr(err, errText(ex)); btns.forEach((b, i) => { b.disabled = false; b.textContent = i ? L("payCib") : L("payEd"); }); }
+    }}, "💳 " + label));
+    btns[1].classList.add("ghost");
+    return h("div", {class: "box"}, h("h3", {}, `💳 ${L("cardT")}`), h("p", {class: "muted", style: "margin:0 0 12px"}, L("cardP")),
+      h("div", {class: "drow"}, h("span", {class: "dlabel"}, L("total")), moneyEl(o.amount, "dval")),
+      m.test ? h("p", {class: "err", style: "margin-top:10px"}, L("cardTest")) : null,
+      h("div", {style: "height:12px"}), h("div", {class: "form"}, btns), err);
   }
 
   function payBox(o, token) {
@@ -533,7 +560,7 @@
     else if (seg[0] === "p") node = pageProduct(seg[1]);
     else if (seg[0] === "checkout") node = pageCheckout(seg[1]);
     else if (seg[0] === "orders") node = pageOrders();
-    else if (seg[0] === "o") { const [c, tk] = (seg[1] || "").split("."); node = await pageOrder(c, tk); }
+    else if (seg[0] === "o") { const [c, tk] = (seg[1] || "").split("."); node = await pageOrder(c, tk, qs); }
     else if (seg[0] === "support") node = pageSupport(qs.get("order"));
     else if (seg[0] === "t") { const [c, tk] = (seg[1] || "").split("."); node = await pageTicket(c, tk); }
     else node = pageHome();
