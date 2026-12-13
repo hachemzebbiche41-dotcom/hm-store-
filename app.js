@@ -11,13 +11,13 @@
   // ------------------------------------------------------------------ texts
   const AR = {
     search: "ابحث عن Netflix، ChatGPT، Spotify…", home: "الرئيسية", cats: "الأقسام", orders: "طلباتي", support: "الدعم",
-    heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
+    heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بالبطاقة الذهبية، CIB، BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
     browse: "تصفح المنتجات", howBtn: "كيفاش نطلب؟",
-    t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "BaridiMob / CCP / Binance", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
+    t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "EDAHABIA / CIB / BaridiMob", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
     allCats: "كل الأقسام", popular: "الأكثر طلباً", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
     from: "ابتداءً من", fast: "⚡ خلال ساعة", deal: "عرض", out: "غير متوفر", none: "ما لقينا حتى منتج.",
-    howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "BaridiMob أو Binance أو RedotPay",
-    h3: "ارفع الوصل", h3s: "نتحققو من الدفع ونأكدو", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
+    howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "بالبطاقة الذهبية، CIB، BaridiMob أو Binance",
+    h3: "نأكدو الدفع", h3s: "بالبطاقة يتأكد وحدو، وبالتحويل ترفع الوصل", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
     payT: "طرق الدفع", faqT: "أسئلة شائعة",
     q1: "قداه ياخذ التسليم؟", a1: "غالباً أقل من ساعة بعد تأكيد الدفع. تقدر تتبع طلبك من «طلباتي».",
     q2: "كيفاش نستلم الحساب؟", a2: "كي نأكدو الدفع ونسلمو، الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك في الموقع.",
@@ -56,16 +56,21 @@
     e_bad_order_code: "رقم الطلب غالط (مثال: W7K2M9QX).", e_too_many_tickets: "تذاكر بزاف. عاود بعد ساعة.",
     e_ticket_closed: "التذكرة مغلقة.", e_too_many_messages: "رسائل بزاف. عاود بعد شوية.", e_server: "صرا مشكل. عاود بعد شوية.",
     e_catalog_not_ready: "المتجر راهو يتحضر. عاود بعد دقيقة.",
+    dirT: "تصفّح المتجر", trending: "الأكثر بحثاً:", sortBy: "ترتيب", sPop: "الأكثر طلباً", sLow: "السعر: الأرخص أولاً", sHigh: "السعر: الأغلى أولاً", sName: "الاسم",
+    onlyOk: "المتوفر فقط", results: "{n} منتج", offers: "العروض", about: "الوصف", getIt: "كيفاش تستلم", colPlan: "الخطة", colSeller: "البائع",
+    colDel: "التسليم", colPrice: "السعر", verified: "بائع موثّق", within1h: "خلال ساعة", nOffers: "{n} عروض", buyRow: "اشري",
+    g1: "تختار العرض وتدفع (البطاقة الذهبية تتأكد وحدها).", g2: "نحضرو الحساب ولا الكود، غالباً خلال ساعة.", g3: "المعلومات تبانلك في صفحة طلبك.", g4: "أي مشكل؟ افتح تذكرة ونعوضوك.",
+    allP: "كل المنتجات",
   };
   const EN = {
     search: "Search Netflix, ChatGPT, Spotify…", home: "Home", cats: "Categories", orders: "My orders", support: "Support",
-    heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay with BaridiMob or Binance, get your account within an hour.",
+    heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay by EDAHABIA, CIB, BaridiMob or Binance and get your account within an hour.",
     browse: "Browse products", howBtn: "How it works",
-    t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "BaridiMob / CCP / Binance", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
+    t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "EDAHABIA / CIB / BaridiMob", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
     allCats: "All categories", popular: "Best sellers", all: "All products", seeAll: "See all", products: "{n} products",
     from: "from", fast: "⚡ within 1h", deal: "Deal", out: "Unavailable", none: "No products found.",
-    howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "BaridiMob, Binance or RedotPay",
-    h3: "Upload the receipt", h3s: "We check and confirm", h4: "Get your account", h4s: "Shown on your order page",
+    howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "EDAHABIA, CIB, BaridiMob or Binance",
+    h3: "We confirm", h3s: "Cards confirm by themselves; transfers need the receipt", h4: "Get your account", h4s: "Shown on your order page",
     payT: "Payment methods", faqT: "FAQ",
     q1: "How long is delivery?", a1: "Usually under an hour after payment is confirmed. Follow it in “My orders”.",
     q2: "How do I receive the account?", a2: "Once confirmed and delivered, the email and password (or code) appear on your order page.",
@@ -104,6 +109,11 @@
     e_bad_order_code: "Invalid order number (e.g. W7K2M9QX).", e_too_many_tickets: "Too many tickets. Try again in an hour.",
     e_ticket_closed: "This ticket is closed.", e_too_many_messages: "Too many messages. Try again shortly.", e_server: "Something went wrong. Try again later.",
     e_catalog_not_ready: "The store is getting ready. Try again in a minute.",
+    dirT: "Browse the store", trending: "Trending:", sortBy: "Sort", sPop: "Most popular", sLow: "Price: low to high", sHigh: "Price: high to low", sName: "Name",
+    onlyOk: "In stock only", results: "{n} products", offers: "Offers", about: "Description", getIt: "How you get it", colPlan: "Plan", colSeller: "Seller",
+    colDel: "Delivery", colPrice: "Price", verified: "Verified seller", within1h: "within 1h", nOffers: "{n} offers", buyRow: "Buy",
+    g1: "Pick an offer and pay (cards confirm by themselves).", g2: "We prepare the account or code, usually within an hour.", g3: "The details appear on your order page.", g4: "Any problem? Open a ticket and we fix it.",
+    allP: "All products",
   };
   const LANGS = {ar: AR, en: EN, fr: EN};
   const want = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
@@ -249,35 +259,76 @@
   }
   function paySection() {
     const ms = (data.methods || []).length ? data.methods : [{emoji: "🏦", name: "BaridiMob"}, {emoji: "🟡", name: "Binance"}];
-    return h("section", {class: "section"}, secHead(L("payT")), h("div", {class: "pays"}, ms.map((m) => h("div", {class: "pay"}, m.emoji || "💳", m.name))));
+    return h("section", {class: "section"}, secHead(L("payT")),
+      h("div", {class: "pays"}, ms.map((m) => h("div", {class: "pay"}, h("span", {class: "pay-e", "aria-hidden": "true"}, m.emoji || "💳"), h("bdi", {}, m.name)))));
   }
   function faqSection() {
     return h("section", {class: "section faq"}, secHead(L("faqT")),
       ...[1, 2, 3, 4].map((i) => h("details", {}, h("summary", {}, L("q" + i)), h("p", {}, L("a" + i)))));
   }
 
+  // ------------------------------------------------------------------ directory (G2G-style compact list)
+  let sortMode = "pop", onlyOk = false;
+  function dirItem(p) {
+    const ok = available(p);
+    return h("a", {class: "di" + (ok ? "" : " di-off"), href: `#/p/${p.id}`},
+      tile(p.name, "di-tile"),
+      h("span", {class: "di-main"}, h("b", {class: "di-name"}, p.name), h("small", {class: "di-cat"}, p.cat.name)),
+      h("span", {class: "di-side"}, p.plans.length
+        ? [h("small", {}, L("from")), moneyEl(minPrice(p), "di-price")]
+        : [h("span", {class: "di-ask"}, "💬 " + L("ask"))]));
+  }
+  const dir = (items) => items.length ? h("div", {class: "dir"}, items.map(dirItem)) : h("p", {class: "empty"}, L("none"));
+  function sorted(items) {
+    const a = items.slice();
+    const priced = (p) => p.plans.length ? minPrice(p) : Infinity;
+    if (sortMode === "low") a.sort((x, y) => priced(x) - priced(y));
+    else if (sortMode === "high") a.sort((x, y) => (y.plans.length ? minPrice(y) : -1) - (x.plans.length ? minPrice(x) : -1));
+    else if (sortMode === "name") a.sort((x, y) => x.name.localeCompare(y.name));
+    else a.sort((x, y) => Number(available(y)) - Number(available(x)) || Number(!!y.featured) - Number(!!x.featured));
+    return a;
+  }
+  function popularList(ps) {
+    const ok = sorted(ps.filter(available));
+    return (ok.length >= 6 ? ok : ok.concat(ps.filter((p) => !available(p)))).slice(0, 12);
+  }
+
   // ------------------------------------------------------------------ pages
   function pageHome() {
     const ps = products();
-    const featured = ps.filter((p) => p.featured && available(p));
-    const popular = (featured.length >= 4 ? featured : ps.filter(available).concat(ps.filter((p) => !available(p)))).slice(0, 12);
     // logo wall: every brand we sell, in four drifting rows
     const seen = new Set(), brands = ps.filter((p) => { const k = brandOf(p.name).bg + brandOf(p.name).mark; return !seen.has(k) && seen.add(k); });
     const rows = [0, 1, 2, 3].map((r) => { const part = brands.filter((_, i) => i % 4 === r); const set = part.concat(part).concat(part);
       return h("div", {class: "wall-row"}, set.map((p) => h("a", {href: `#/p/${p.id}`, tabindex: "-1", title: p.name}, tile(p.name)))); });
     const heroLogos = h("div", {class: "hero-wall", "aria-hidden": "true"}, h("div", {class: "wall-tilt"}, rows));
+    // big search, G2G-style: typing here is the same as typing in the header search
+    const big = h("input", {type: "search", autocomplete: "off", placeholder: L("search"), "aria-label": L("search")});
+    const go = () => { $("q").value = big.value; location.hash = "#/all"; };
+    big.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    const trending = popularList(ps).slice(0, 5).map((p) => h("a", {class: "tr", href: `#/p/${p.id}`}, p.name));
+    // tabbed directory: popular + one tab per category
+    const tabs = [{id: "pop", name: L("popular"), items: () => popularList(ps)}]
+      .concat(data.categories.map((c) => ({id: c.id, name: c.name, emoji: c.emoji, items: () => sorted(ps.filter((p) => p.cat.id === c.id))})));
+    const body = h("div", {});
+    const bar = h("div", {class: "dtabs", role: "tablist"});
+    const pick = (t) => {
+      bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === String(t.id))));
+      const more = t.id === "pop" ? "#/all" : `#/c/${t.id}`;
+      body.replaceChildren(dir(t.items()), h("a", {class: "btn ghost dmore", href: more}, L("seeAll") + " ›"));
+    };
+    tabs.forEach((t) => bar.append(h("button", {type: "button", role: "tab", "data-id": t.id, onclick: () => pick(t)},
+      t.emoji ? h("span", {"aria-hidden": "true"}, t.emoji) : null, t.name,
+      t.id !== "pop" ? h("small", {}, String(t.items().length)) : null)));
+    pick(tabs[0]);
     return wrap(
       h("section", {class: "hero"}, h("div", {class: "hero-copy"}, h("span", {class: "hero-count"}, L("products", {n: ps.length})),
         h("h1", {}, L("heroT")), h("p", {}, L("heroP")),
-        h("div", {class: "hero-cta"}, h("a", {class: "btn", href: "#/all"}, L("browse")),
-          h("a", {class: "btn ghost", href: "#how", onclick: (e) => { e.preventDefault(); $("how").scrollIntoView({behavior: "smooth"}); }}, L("howBtn")))),
+        h("div", {class: "bigsearch"}, h("span", {"aria-hidden": "true"}, "🔎"), big, h("button", {class: "btn", type: "button", onclick: go}, L("browse"))),
+        trending.length ? h("div", {class: "trending"}, h("small", {}, L("trending")), trending) : null),
         heroLogos),
-      h("div", {class: "trust"}, ...[["⚡", "t1"], ["🏦", "t2"], ["🛡️", "t3"], ["💬", "t4"]].map(([e, k]) =>
+      h("div", {class: "trust"}, ...[["⚡", "t1"], ["💳", "t2"], ["🛡️", "t3"], ["💬", "t4"]].map(([e, k]) =>
         h("div", {}, h("span", {}, e), h("div", {}, h("b", {}, L(k)), h("small", {}, L(k + "s")))))),
-      h("section", {class: "section"}, secHead(L("allCats")),
-        h("div", {class: "cats"}, data.categories.map((c) => h("a", {class: "cat", href: `#/c/${c.id}`},
-          h("span", {class: "em"}, c.emoji), h("b", {}, c.name), h("small", {}, L("products", {n: c.products.length})))))),
-      h("section", {class: "section"}, secHead(L("popular"), "#/all"), grid(popular)),
+      h("section", {class: "section"}, secHead(L("dirT")), bar, body),
       howSection(), paySection(), faqSection());
   }
 
@@ -287,51 +338,74 @@
     let items = products();
     if (cat) items = items.filter((p) => p.cat.id === cat.id);
     if (q) items = items.filter((p) => norm(p.name).includes(q) || norm(p.cat.name).includes(q));
-    items.sort((a, b) => Number(available(b)) - Number(available(a)));
-    const chips = h("div", {class: "chips"}, h("a", {class: "chip" + (cat ? "" : " on"), href: "#/all"}, L("all")),
+    if (onlyOk) items = items.filter(available);
+    items = sorted(items);
+    const title = cat ? `${cat.emoji} ${cat.name}` : L("allP");
+    const side = h("aside", {class: "lside"},
+      h("h3", {}, L("cats")),
+      h("a", {class: "lcat" + (cat ? "" : " on"), href: "#/all"}, h("span", {}, L("allP")), h("small", {}, String(products().length))),
+      data.categories.map((c) => h("a", {class: "lcat" + (cat && cat.id === c.id ? " on" : ""), href: `#/c/${c.id}`},
+        h("span", {}, `${c.emoji} ${c.name}`), h("small", {}, String(c.products.length)))));
+    const chips = h("div", {class: "chips lchips"}, h("a", {class: "chip" + (cat ? "" : " on"), href: "#/all"}, L("allP")),
       data.categories.map((c) => h("a", {class: "chip" + (cat && cat.id === c.id ? " on" : ""), href: `#/c/${c.id}`}, `${c.emoji} ${c.name}`)));
-    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", cat ? `${cat.emoji} ${cat.name}` : L("all")),
-      h("section", {class: "section"}, h("div", {class: "sec-h"}, h("h2", {}, cat ? `${cat.emoji} ${cat.name}` : L("all")),
-        h("span", {class: "muted"}, L("products", {n: items.length}))), chips, h("div", {style: "height:14px"}), grid(items)));
+    const sel = h("select", {"aria-label": L("sortBy"), onchange: (e) => { sortMode = e.target.value; route(true); }},
+      [["pop", "sPop"], ["low", "sLow"], ["high", "sHigh"], ["name", "sName"]].map(([v, k]) => h("option", {value: v, selected: sortMode === v}, L(k))));
+    const tog = h("label", {class: "tog"}, h("input", {type: "checkbox", checked: onlyOk, onchange: (e) => { onlyOk = e.target.checked; route(true); }}), L("onlyOk"));
+    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", title),
+      h("div", {class: "lst"}, side,
+        h("section", {class: "lmain"},
+          h("div", {class: "ltop"}, h("h2", {}, title), h("span", {class: "muted"}, L("results", {n: items.length}))),
+          chips,
+          h("div", {class: "ltools"}, tog, h("label", {class: "lsort"}, h("span", {class: "muted"}, L("sortBy")), sel)),
+          dir(items))));
   }
 
   function pageProduct(id) {
     const p = products().find((x) => String(x.id) === String(id));
     if (!p) return wrap(h("p", {class: "empty"}, L("e_not_found")));
-    let chosen = p.plans.filter((x) => x.ok).length === 1 ? p.plans.find((x) => x.ok) : null;
-    const buyBtns = [];
-    const totalEl = h("span", {});
-    const mp = h("span", {class: "mp"});
-    const update = () => {
-      totalEl.replaceChildren(chosen ? moneyEl(chosen.price) : "—");
-      mp.replaceChildren(chosen ? moneyEl(chosen.price) : "");
-      buyBtns.forEach((b) => { b.disabled = !chosen; b.textContent = chosen ? (webShop() || inTelegram ? L("buy") : L("tgOrder")) : L("pick"); });
-      planBox.querySelectorAll(".plan").forEach((x) => x.setAttribute("aria-checked", String(chosen && x.dataset.id === String(chosen.id))));
+    const brand = (data && data.brand) || "H&M Store";
+    let order = "low";
+    const rowsBox = h("div", {class: "offers", role: "table"});
+    const drawRows = () => {
+      const pls = p.plans.slice().sort((a, b) => order === "low" ? a.price - b.price : order === "high" ? b.price - a.price : 0);
+      rowsBox.replaceChildren(
+        h("div", {class: "orow ohead", role: "row"}, ...["colPlan", "colSeller", "colDel", "colPrice", ""].map((k) => h("span", {role: "columnheader"}, k ? L(k) : ""))),
+        ...pls.map((pl) => h("div", {class: "orow" + (pl.ok ? "" : " off"), role: "row"},
+          h("span", {class: "oplan", role: "cell"}, h("b", {}, pl.name), h("small", {}, pl.ok ? dur(pl.days) : L("out"))),
+          h("span", {class: "oseller", role: "cell"}, h("i", {"aria-hidden": "true"}, "H&M"), h("span", {}, h("b", {}, brand), h("small", {}, "✓ " + L("verified")))),
+          h("span", {class: "odel", role: "cell"}, "⚡ " + L("within1h")),
+          h("span", {class: "oprice", role: "cell"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)),
+          h("span", {class: "obuy", role: "cell"}, h("button", {class: "btn", type: "button", disabled: !pl.ok, onclick: () => startOrder(p, pl)},
+            webShop() || inTelegram ? L("buyRow") : L("tgOrder"))))));
     };
-    const planBox = h("div", {class: "plans", role: "radiogroup"}, p.plans.length ? p.plans.map((pl) =>
-      h("button", {class: "plan", type: "button", role: "radio", "aria-checked": "false", "data-id": pl.id, disabled: !pl.ok,
-        onclick: () => { chosen = pl; update(); }},
-        h("span", {class: "dot"}), h("span", {class: "pm"}, h("b", {}, pl.name), h("small", {}, pl.ok ? dur(pl.days) : L("out"))),
-        h("span", {class: "pr"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)))) : h("div", {}, h("p", {class: "muted", style: "margin:0 0 12px"}, L("noplans")),
-        supportUrl() ? h("a", {class: "btn tg block", href: supportUrl(), target: "_blank", rel: "noopener"}, L("askTg")) : null,
-        h("a", {class: "btn ghost block", style: "margin-top:8px", href: `#/support`}, "🎫 " + L("tkT"))));
-    const buy = () => { if (chosen) startOrder(p, chosen); };
-    const b1 = h("button", {class: "btn block desktop", type: "button", onclick: buy}); buyBtns.push(b1);
-    const b2 = h("button", {class: "btn", type: "button", onclick: buy}); buyBtns.push(b2);
-    const hero = h("div", {class: "pp-hero"}, tile(p.name)); hero.style.background = artBg(p.name);
-    const page = wrap(
+    const ask = h("div", {class: "box"}, h("p", {class: "muted", style: "margin:0 0 12px"}, L("noplans")),
+      supportUrl() ? h("a", {class: "btn tg block", href: supportUrl(), target: "_blank", rel: "noopener"}, L("askTg")) : null,
+      h("a", {class: "btn ghost block", style: "margin-top:8px", href: "#/support"}, "🎫 " + L("tkT")));
+    const sel = h("select", {"aria-label": L("sortBy"), onchange: (e) => { order = e.target.value; drawRows(); }},
+      [["low", "sLow"], ["high", "sHigh"]].map(([v, k]) => h("option", {value: v}, L(k))));
+    const panels = {
+      offers: p.plans.length ? h("div", {}, h("div", {class: "otools"}, h("span", {class: "muted"}, L("nOffers", {n: p.plans.length})),
+        h("label", {class: "lsort"}, h("span", {class: "muted"}, L("sortBy")), sel)), rowsBox) : ask,
+      about: h("div", {class: "box"}, p.desc ? h("p", {class: "desc", dir: "auto"}, p.desc) : null,
+        h("ul", {class: "perks"}, ["perk1", "perk2", "perk3"].map((k) => h("li", {}, h("span", {"aria-hidden": "true"}, "✅"), L(k))))),
+      get: h("ol", {class: "gsteps"}, ["g1", "g2", "g3", "g4"].map((k) => h("li", {}, L(k)))),
+    };
+    const panelBox = h("div", {class: "ppanel"});
+    const tabs = h("div", {class: "ptabs", role: "tablist"});
+    const show = (k) => { tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); panelBox.replaceChildren(panels[k]); };
+    [["offers", p.plans.length ? `${L("offers")} (${p.plans.length})` : L("offers")], ["about", L("about")], ["get", L("getIt")]].forEach(([k, label]) =>
+      tabs.append(h("button", {type: "button", role: "tab", "data-k": k, onclick: () => show(k)}, label)));
+    if (p.plans.length) drawRows();
+    show("offers");
+    const art = h("div", {class: "ph-art"}, tile(p.name)); art.style.background = artBg(p.name);
+    return wrap(
       h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", h("a", {href: `#/c/${p.cat.id}`}, `${p.cat.emoji} ${p.cat.name}`), "›", h("bdi", {}, p.name)),
-      h("div", {class: "pp"},
-        h("div", {}, hero, h("h1", {}, p.name),
+      h("div", {class: "ph"}, art,
+        h("div", {class: "ph-info"}, h("h1", {}, p.name),
           h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
             h("span", {class: "badge-s"}, "🛡️ " + L("t3"))),
-          p.desc ? h("p", {class: "desc"}, p.desc) : null,
-          h("div", {class: "box"}, h("ul", {class: "perks"}, ["perk1", "perk2", "perk3"].map((k) => h("li", {}, "✅", L(k)))))),
-        h("div", {class: "buy"}, h("div", {class: "box"}, h("h3", {}, L("plans")), planBox),
-          p.plans.length ? h("div", {class: "box"}, h("div", {class: "total"}, h("small", {}, L("total")), totalEl), h("div", {style: "height:12px"}), b1) : null)),
-      p.plans.length ? h("div", {class: "mbuy"}, mp, b2) : null);
-    update();
-    return page;
+          p.plans.length ? h("div", {class: "ph-from"}, h("small", {}, L("from")), moneyEl(minPrice(p))) : null)),
+      tabs, panelBox);
   }
 
   function startOrder(p, pl) {
