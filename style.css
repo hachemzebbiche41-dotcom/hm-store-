@@ -517,3 +517,8 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
   .sbuy-in bdi{color:var(--accent);font-weight:800;font-size:18px}
   .sbuy-in .btn{flex:none}
 }
+
+/* v2.5 colour polish: one loud colour (yellow), softer pink tags, brighter small text */
+:root{--muted:#c7bdec}
+.card .tag.hot{background:#ff4fa32e;color:#ffb3d6;box-shadow:inset 0 0 0 1px #ff4fa366;backdrop-filter:blur(6px)}
+.card .sub,.card .from,.di-cat,.di-side small{color:#cfc6f0}

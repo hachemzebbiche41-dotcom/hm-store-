@@ -182,7 +182,7 @@
     const t = h("span", {class: "tile " + cls}, b.icon ? h("i", {class: "ico", style: `--ico:url("icons/${b.icon}.svg")`, "aria-hidden": "true"}) : b.mark);
     t.style.background = b.bg; t.style.color = b.fg; return t; };
   const artBg = (name) => { const b = brandOf(name);
-    return `radial-gradient(90% 120% at 100% 0%, ${b.bg}, transparent 72%), linear-gradient(150deg, color-mix(in srgb, ${b.bg} 62%, #1a0f3d), #241352)`; };
+    return `radial-gradient(70% 110% at 50% 45%, color-mix(in srgb, ${b.bg} 55%, transparent), transparent 75%), linear-gradient(160deg, color-mix(in srgb, ${b.bg} 22%, #241352), #221248)`; };
 
   // ------------------------------------------------------------------ data
   let data = null;
