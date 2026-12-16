@@ -182,7 +182,7 @@
     const t = h("span", {class: "tile " + cls}, b.icon ? h("i", {class: "ico", style: `--ico:url("icons/${b.icon}.svg")`, "aria-hidden": "true"}) : b.mark);
     t.style.background = b.bg; t.style.color = b.fg; return t; };
   const artBg = (name) => { const b = brandOf(name);
-    return `radial-gradient(70% 110% at 50% 45%, color-mix(in srgb, ${b.bg} 55%, transparent), transparent 75%), linear-gradient(160deg, color-mix(in srgb, ${b.bg} 22%, #241352), #221248)`; };
+    return `radial-gradient(70% 110% at 50% 45%, color-mix(in srgb, ${b.bg} 55%, transparent), transparent 75%), linear-gradient(160deg, color-mix(in srgb, ${b.bg} 22%, #0f2042), #0b1731)`; };
 
   // ------------------------------------------------------------------ data
   let data = null;
@@ -745,7 +745,7 @@
   if (inTelegram) {
     document.body.classList.add("tg");
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor("#1a0f3d"); tg.setBackgroundColor("#1a0f3d"); } catch (_) {}
+    try { tg.setHeaderColor("#0a1328"); tg.setBackgroundColor("#0a1328"); } catch (_) {}
     tg.BackButton.onClick(() => history.length > 1 ? history.back() : (location.hash = "#/"));
   }
   renderNav();
