@@ -476,3 +476,26 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
 [dir=ltr] .ph h1,[dir=ltr] .oplan b{text-align:left}
 .oplan{display:grid;gap:2px}
 @media (max-width:820px){.lst{grid-template-columns:minmax(0,1fr)}}
+
+/* v2.3 — delivery tracker that fills little by little */
+.dv{display:grid;gap:10px}
+.dv-top{display:flex;align-items:center;justify-content:space-between}
+.dv-top h3{margin:0}
+.dv-pct{color:var(--accent);font-size:20px;font-variant-numeric:tabular-nums}
+.dv-bar{height:14px;border-radius:999px;background:#ffffff12;overflow:hidden;position:relative}
+.dv-fill{display:block;height:100%;width:0;border-radius:inherit;transition:width 1s linear;
+  background:linear-gradient(90deg,var(--accent),#ffe98a,var(--accent));background-size:200% 100%;animation:dvshine 2.2s linear infinite}
+[dir=rtl] .dv-fill{margin-inline-start:0}
+@keyframes dvshine{to{background-position:-200% 0}}
+.dv-done .dv-fill{background:var(--ok);animation:none}
+.dv-done .dv-pct{color:var(--ok)}
+.dv-left{color:var(--muted);font-size:13px}
+.dv-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.dv-list li{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.dv-list li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #ffffff33}
+.dv-list li.done{color:var(--text)}
+.dv-list li.done::before{background:var(--ok);border-color:var(--ok)}
+.dv-list li.now{color:var(--text);font-weight:600}
+.dv-list li.now::before{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent);animation:dvpulse 1.4s ease-in-out infinite}
+@keyframes dvpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){.dv-fill,.dv-list li.now::before{animation:none}.dv-fill{transition:none}}

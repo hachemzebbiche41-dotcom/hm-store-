@@ -61,6 +61,8 @@
     colDel: "التسليم", colPrice: "السعر", verified: "بائع موثّق", within1h: "خلال ساعة", nOffers: "{n} عروض", buyRow: "اشري",
     g1: "تختار العرض وتدفع (البطاقة الذهبية تتأكد وحدها).", g2: "نحضرو الحساب ولا الكود، غالباً خلال ساعة.", g3: "المعلومات تبانلك في صفحة طلبك.", g4: "أي مشكل؟ افتح تذكرة ونعوضوك.",
     allP: "كل المنتجات",
+    dvT: "تسليم طلبك", dvLeft: "باقي تقريباً {n} دقيقة", dvSoon: "راهو قريب يوصل، شوية برك…", dvNow: "تم التسليم ✓",
+    dv1: "استلمنا الدفع", dv1r: "استلمنا الوصل", dv2: "نتأكدو من الدفع", dv3: "نحضرو الحساب تاعك", dv4: "المراجعة الأخيرة", dv5: "تم التسليم",
   };
   const EN = {
     search: "Search Netflix, ChatGPT, Spotify…", home: "Home", cats: "Categories", orders: "My orders", support: "Support",
@@ -114,6 +116,8 @@
     colDel: "Delivery", colPrice: "Price", verified: "Verified seller", within1h: "within 1h", nOffers: "{n} offers", buyRow: "Buy",
     g1: "Pick an offer and pay (cards confirm by themselves).", g2: "We prepare the account or code, usually within an hour.", g3: "The details appear on your order page.", g4: "Any problem? Open a ticket and we fix it.",
     allP: "All products",
+    dvT: "Your delivery", dvLeft: "About {n} min left", dvSoon: "Almost there, just a moment…", dvNow: "Delivered ✓",
+    dv1: "Payment received", dv1r: "Receipt received", dv2: "Checking the payment", dv3: "Preparing your account", dv4: "Final check", dv5: "Delivered",
   };
   const LANGS = {ar: AR, en: EN, fr: EN};
   const want = (params.get("lang") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "ar").slice(0, 2);
@@ -459,7 +463,7 @@
       h("div", {class: "box"}, form)));
   }
 
-  let poll = null;
+  let poll = null, tick = null;
   async function pageOrder(code, token, qs) {
     if (token && !ORD.token(code)) ORD.put({code, token, product: code, plan: "", amount: "0", at: Date.now()});
     token = token || ORD.token(code);
@@ -482,7 +486,7 @@
       if (back === "1") parts.push(h("p", {class: "muted center"}, L("cardChecking")));
       else { if (back === "0") parts.push(h("p", {class: "err"}, L("cardFailed"))); parts.push(cardBox(o, token)); }
     } else if (o.status === "pending_payment" && o.method_info) parts.push(payBox(o, token));
-    if (o.status === "submitted" || o.status === "confirmed") parts.push(h("p", {class: "muted center"}, L("wait")));
+    if (o.status === "submitted" || o.status === "confirmed" || o.status === "delivered") parts.push(deliveryBar(o));
     if (o.status === "rejected" && o.note) parts.push(h("div", {class: "box"}, o.note));
     if (o.status === "delivered" && o.delivery) parts.push(h("div", {class: "box delivery"}, h("h3", {}, L("delivery")), h("pre", {}, o.delivery), h("div", {style: "height:10px"}), copyBtn(o.delivery)));
     const url = `${location.origin}${location.pathname}#/o/${o.code}.${token}`;
@@ -496,6 +500,38 @@
     if (o.status === "submitted" || o.status === "confirmed") poll = setInterval(() => route(true), 20000);
     else if (o.status === "pending_payment" && back === "1") poll = setInterval(() => route(true), 5000);
     return h("div", {class: "wrap"}, h("div", {class: "narrow"}, parts));
+  }
+
+  // GG-style delivery tracker: fills little by little over the promised hour, stage by stage.
+  // Time comes from the server (paid_at / now) so a wrong phone clock can't jump it.
+  const DV_MIN = 60, DV_STAGES = [[0, "dv1"], [5, "dv2"], [15, "dv3"], [45, "dv4"]];
+  function deliveryBar(o) {
+    const done = o.status === "delivered";
+    const start = Date.parse(o.paid_at || o.updated_at || o.created_at);
+    const skew = o.now ? Date.parse(o.now) - Date.now() : 0;
+    const fill = h("span", {class: "dv-fill"});
+    const pct = h("b", {class: "dv-pct"});
+    const left = h("small", {class: "dv-left"});
+    const list = h("ol", {class: "dv-list"}, DV_STAGES.map(([, k], i) => h("li", {}, L(i === 0 && o.receipt ? "dv1r" : k))), h("li", {}, L("dv5")));
+    const draw = () => {
+      const mins = Math.max(0, (Date.now() + skew - start) / 60000);
+      // eases toward 95% across the hour and waits there until we really deliver
+      const p = done ? 100 : Math.min(95, Math.round(95 * (1 - Math.pow(1 - Math.min(mins, DV_MIN) / DV_MIN, 1.6))));
+      fill.style.width = p + "%";
+      pct.textContent = p + "%";
+      const rest = Math.ceil(DV_MIN - mins);
+      left.textContent = done ? L("dvNow") : rest > 1 ? L("dvLeft", {n: rest}) : L("dvSoon");
+      let stage = 0;
+      DV_STAGES.forEach(([at], i) => { if (mins >= at) stage = i; });
+      if (done) stage = DV_STAGES.length;
+      [...list.children].forEach((li, i) => { li.className = i < stage ? "done" : i === stage ? (done ? "done" : "now") : ""; });
+    };
+    draw();
+    if (!done) tick = setInterval(draw, 1000);
+    return h("div", {class: "box dv" + (done ? " dv-done" : "")},
+      h("div", {class: "dv-top"}, h("h3", {}, "🚚 " + L("dvT")), pct),
+      h("div", {class: "dv-bar", role: "progressbar", "aria-label": L("dvT")}, fill),
+      left, list);
   }
 
   function cardBox(o, token) {
@@ -620,7 +656,7 @@
   // ------------------------------------------------------------------ router
   let busy = 0;
   async function route(quiet) {
-    clearInterval(poll); poll = null;
+    clearInterval(poll); poll = null; clearInterval(tick); tick = null;
     const raw = (location.hash || "#/").slice(1);
     const [path, query] = raw.split("?");
     const qs = new URLSearchParams(query || "");
