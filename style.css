@@ -499,3 +499,21 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
 .dv-list li.now::before{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent);animation:dvpulse 1.4s ease-in-out infinite}
 @keyframes dvpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 10%,transparent)}}
 @media (prefers-reduced-motion:reduce){.dv-fill,.dv-list li.now::before{animation:none}.dv-fill{transition:none}}
+
+/* v2.4: home picks + sticky buy bar on phones */
+.picks .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.picks .card .art{aspect-ratio:16/6.5}
+.picks .card .name{font-size:17px}
+@media (max-width:820px){.picks .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.picks .card .art{aspect-ratio:4/3}
+  .picks .card .name{font-size:15px}.picks .card .fast{display:none}.picks .card .tag{font-size:10px;padding:2px 7px}}
+.card .price{font-size:18px}
+.sbuy{display:none}
+@media (max-width:820px){
+  .sbuy{display:block;position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:15;margin:16px -4px 0}
+  .sbuy-in{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#24154fee;backdrop-filter:blur(8px);
+    border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(10,2,40,.55),0 0 0 1px #ffffff14}
+  .sbuy-in>span{display:grid;line-height:1.2}
+  .sbuy-in small{color:var(--muted);font-size:11px}
+  .sbuy-in bdi{color:var(--accent);font-weight:800;font-size:18px}
+  .sbuy-in .btn{flex:none}
+}

@@ -14,7 +14,7 @@
     heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بالبطاقة الذهبية، CIB، BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
     browse: "تصفح المنتجات", howBtn: "كيفاش نطلب؟",
     t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "EDAHABIA / CIB / BaridiMob", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
-    allCats: "كل الأقسام", popular: "الأكثر طلباً", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
+    allCats: "كل الأقسام", popular: "الأكثر طلباً", hotTag: "الأكثر مبيعاً", pickOffer: "اختار العرض", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
     from: "ابتداءً من", fast: "⚡ خلال ساعة", deal: "عرض", out: "غير متوفر", none: "ما لقينا حتى منتج.",
     howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "بالبطاقة الذهبية، CIB، BaridiMob أو Binance",
     h3: "نأكدو الدفع", h3s: "بالبطاقة يتأكد وحدو، وبالتحويل ترفع الوصل", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
@@ -69,7 +69,7 @@
     heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay by EDAHABIA, CIB, BaridiMob or Binance and get your account within an hour.",
     browse: "Browse products", howBtn: "How it works",
     t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "EDAHABIA / CIB / BaridiMob", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
-    allCats: "All categories", popular: "Best sellers", all: "All products", seeAll: "See all", products: "{n} products",
+    allCats: "All categories", popular: "Best sellers", hotTag: "Best seller", pickOffer: "Choose an offer", all: "All products", seeAll: "See all", products: "{n} products",
     from: "from", fast: "⚡ within 1h", deal: "Deal", out: "Unavailable", none: "No products found.",
     howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "EDAHABIA, CIB, BaridiMob or Binance",
     h3: "We confirm", h3s: "Cards confirm by themselves; transfers need the receipt", h4: "Get your account", h4s: "Shown on your order page",
@@ -241,10 +241,11 @@
   }
 
   // ------------------------------------------------------------------ components
-  function productCard(p) {
+  function productCard(p, hot) {
     const art = h("div", {class: "art"}, tile(p.name));
     art.style.background = artBg(p.name);
-    if (!p.plans.length) art.append(h("span", {class: "tag"}, L("soon")));
+    if (hot && available(p)) art.append(h("span", {class: "tag hot"}, "🔥 " + L("hotTag")));
+    else if (!p.plans.length) art.append(h("span", {class: "tag"}, L("soon")));
     else if (!available(p)) art.append(h("span", {class: "tag"}, L("out")));
     else if (p.plans.some((x) => x.old)) art.append(h("span", {class: "tag hot"}, L("deal")));
     return h("a", {class: "card", href: `#/p/${p.id}`}, art,
@@ -294,7 +295,7 @@
   }
   function popularList(ps) {
     const ok = sorted(ps.filter(available));
-    return (ok.length >= 6 ? ok : ok.concat(ps.filter((p) => !available(p)))).slice(0, 12);
+    return (ok.length ? ok : ps).slice(0, 18);
   }
 
   // ------------------------------------------------------------------ pages
@@ -311,8 +312,12 @@
     big.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     const trending = popularList(ps).slice(0, 5).map((p) => h("a", {class: "tr", href: `#/p/${p.id}`}, p.name));
     // tabbed directory: popular + one tab per category
+    // only products that can be bought right now on the home page; the rest stay in their category page
+    const okOr = (list) => { const ok = list.filter(available); return ok.length ? ok : list; };
+    const picks = sorted(ps.filter(available)).slice(0, 6);
     const tabs = [{id: "pop", name: L("popular"), items: () => popularList(ps)}]
-      .concat(data.categories.map((c) => ({id: c.id, name: c.name, emoji: c.emoji, items: () => sorted(ps.filter((p) => p.cat.id === c.id))})));
+      .concat(data.categories.map((c) => ({id: c.id, name: c.name, emoji: c.emoji, items: () => sorted(okOr(ps.filter((p) => p.cat.id === c.id)))})))
+      .filter((t) => t.id === "pop" || t.items().length);
     const body = h("div", {});
     const bar = h("div", {class: "dtabs", role: "tablist"});
     const pick = (t) => {
@@ -323,6 +328,7 @@
     tabs.forEach((t) => bar.append(h("button", {type: "button", role: "tab", "data-id": t.id, onclick: () => pick(t)},
       t.emoji ? h("span", {"aria-hidden": "true"}, t.emoji) : null, t.name,
       t.id !== "pop" ? h("small", {}, String(t.items().length)) : null)));
+    if (!tabs[0].items().length) tabs.shift();
     pick(tabs[0]);
     return wrap(
       h("section", {class: "hero"}, h("div", {class: "hero-copy"}, h("span", {class: "hero-count"}, L("products", {n: ps.length})),
@@ -332,6 +338,7 @@
         heroLogos),
       h("div", {class: "trust"}, ...[["⚡", "t1"], ["💳", "t2"], ["🛡️", "t3"], ["💬", "t4"]].map(([e, k]) =>
         h("div", {}, h("span", {}, e), h("div", {}, h("b", {}, L(k)), h("small", {}, L(k + "s")))))),
+      picks.length ? h("section", {class: "section picks"}, secHead("🔥 " + L("popular"), "#/all"), h("div", {class: "grid"}, picks.map((p, i) => productCard(p, i < 3)))) : null,
       h("section", {class: "section"}, secHead(L("dirT")), bar, body),
       howSection(), paySection(), faqSection());
   }
@@ -401,6 +408,10 @@
       tabs.append(h("button", {type: "button", role: "tab", "data-k": k, onclick: () => show(k)}, label)));
     if (p.plans.length) drawRows();
     show("offers");
+    const cheapest = p.plans.filter((x) => x.ok).sort((a, b) => a.price - b.price)[0];
+    const sticky = cheapest ? h("div", {class: "sbuy"},
+      h("div", {class: "sbuy-in"}, h("span", {}, h("small", {}, L("from")), moneyEl(cheapest.price)),
+        h("button", {class: "btn", type: "button", onclick: () => { show("offers"); tabs.scrollIntoView({behavior: "smooth", block: "start"}); }}, L("pickOffer")))) : null;
     const art = h("div", {class: "ph-art"}, tile(p.name)); art.style.background = artBg(p.name);
     return wrap(
       h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", h("a", {href: `#/c/${p.cat.id}`}, `${p.cat.emoji} ${p.cat.name}`), "›", h("bdi", {}, p.name)),
@@ -409,7 +420,7 @@
           h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
             h("span", {class: "badge-s"}, "🛡️ " + L("t3"))),
           p.plans.length ? h("div", {class: "ph-from"}, h("small", {}, L("from")), moneyEl(minPrice(p))) : null)),
-      tabs, panelBox);
+      tabs, panelBox, sticky);
   }
 
   function startOrder(p, pl) {
