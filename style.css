@@ -355,7 +355,7 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
 .field input,.field textarea,.field select{background:#ffffff0c;border-color:#ffffff22}
 .tabbar{background:color-mix(in srgb,#0a1328 94%,transparent);border-top-color:#ffffff14}
 .tabbar a.on{color:var(--accent)}
-.ftr{border-top-color:#ffffff14;background:#140b30}
+.ftr{border-top-color:#ffffff14;background:#08101f}
 .mbuy{background:color-mix(in srgb,#0a1328 96%,transparent)}
 .desc,.instr,.perks,.faq p{color:#cddcf0}
 .wall-row:nth-child(4){animation-direction:reverse;animation-duration:70s;margin-inline-start:-80px}
@@ -522,3 +522,21 @@ h1,h2,h3,b,.btn,.chip{font-weight:700}
 :root{--muted:#adc2de}
 .card .tag.hot{background:#8f7dff2e;color:#cfc8ff;box-shadow:inset 0 0 0 1px #8f7dff66;backdrop-filter:blur(6px)}
 .card .sub,.card .from,.di-cat,.di-side small{color:#b9cce6}
+
+/* v2.7: guide + policy pages, WhatsApp button */
+.doc{max-width:760px}
+.doc h1{font-size:28px;margin:6px 0 8px}
+.doc-steps{margin:18px 0;display:grid;gap:10px}
+.doc-steps li b{display:block;font-size:16px;margin-bottom:2px}
+.doc-steps li p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.doc-tip{background:color-mix(in srgb,var(--accent) 12%,var(--card));border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.doc-list{display:grid;gap:10px;margin:16px 0}
+.doc-list h3{margin:0 0 4px;font-size:16px}
+.doc-list p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.doc-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.wa-fab{position:fixed;z-index:30;inset-inline-start:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;background:#25d366;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.wa-fab:hover{transform:scale(1.06)}
+@media (min-width:821px){.wa-fab{bottom:24px}}
+@media (min-width:821px){.ftr .cols{grid-template-columns:2fr 1fr 1fr 1fr}}
+.doc-steps li{align-items:flex-start}

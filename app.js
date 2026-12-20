@@ -19,6 +19,20 @@
     howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "بالبطاقة الذهبية، CIB، BaridiMob أو Binance",
     h3: "نأكدو الدفع", h3s: "بالبطاقة يتأكد وحدو، وبالتحويل ترفع الوصل", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
     payT: "طرق الدفع", faqT: "أسئلة شائعة",
+    guideT: "كيفاش نشري", policyT: "الاسترجاع والضمان", info: "معلومات", waChat: "راسلنا في واتساب",
+    guideIntro: "الشراء من عندنا ساهل وما يلزمكش حساب. هذي الخطوات من الأول للآخر:",
+    gd1: "اختار المنتج", gd1s: "حوس بالبحث ولا من الأقسام، ومن بعد اختار العرض (المدة) اللي يناسبك وانقر «اشري».",
+    gd2: "عمّر معلوماتك", gd2s: "اسمك ورقم التيليفون، وإذا المنتج يحتاج (مثلاً ID تاع اللعبة) تكتبو هنا.",
+    gd3: "خلّص", gd3s: "بالبطاقة الذهبية / CIB يتأكد الدفع وحدو. بـ BaridiMob ولا Binance تحوّل المبلغ وترفع صورة الوصل.",
+    gd4: "استنى التسليم", gd4s: "صفحة طلبك فيها شريط يوريك وين وصل الطلب. غالباً أقل من ساعة بعد تأكيد الدفع.",
+    gd5: "استلم حسابك", gd5s: "الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك. احفظ رابط الصفحة باش ترجعلها وقتما تحب.",
+    guideTip: "💡 احفظ رابط صفحة طلبك: هو الطريق الوحيد باش تشوف طلبك إذا ما عندكش تيليغرام.",
+    pl1: "قبل التسليم", pl1s: "إذا ما سلمناش طلبك بعد ما خلصت، تقدر تلغيه ونرجعولك دراهمك كاملين.",
+    pl2: "إذا الحساب ما خدمش", pl2s: "إذا الحساب ولا الكود ما خدمش كي استلمتو، افتح تذكرة دعم خلال 24 ساعة ونعطيوك واحد آخر ولا نرجعولك الدراهم.",
+    pl3: "الضمان طول المدة", pl3s: "إذا الاشتراك حبس قبل ما تكمل المدة اللي خلصتها وما كانش بسببك، نعوضوه ولا نرجعولك الجزء اللي بقى.",
+    pl4: "اللي ما يدخلش في الضمان", pl4s: "تبديل كلمة السر ولا الإيميل تاع حساب مشترك، مشاركتو مع ناس آخرين، ولا مخالفة شروط الخدمة الأصلية (Netflix، Spotify…).",
+    pl5: "كيفاش ترجع دراهمك", pl5s: "نرجعو بنفس الطريقة اللي خلصت بيها، غالباً خلال 48 ساعة من الموافقة.",
+    plNote: "عندك سؤال؟ افتح تذكرة من صفحة الدعم ولا راسلنا مباشرة.",
     q1: "قداه ياخذ التسليم؟", a1: "غالباً أقل من ساعة بعد تأكيد الدفع. تقدر تتبع طلبك من «طلباتي».",
     q2: "كيفاش نستلم الحساب؟", a2: "كي نأكدو الدفع ونسلمو، الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك في الموقع.",
     q3: "واش لازم يكون عندي تيليغرام؟", a3: "لا. تقدر تطلب وتدفع وتتبع طلبك وتحل تذكرة دعم كامل من الموقع.",
@@ -74,6 +88,20 @@
     howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "EDAHABIA, CIB, BaridiMob or Binance",
     h3: "We confirm", h3s: "Cards confirm by themselves; transfers need the receipt", h4: "Get your account", h4s: "Shown on your order page",
     payT: "Payment methods", faqT: "FAQ",
+    guideT: "How to buy", policyT: "Refunds & warranty", info: "Info", waChat: "Chat on WhatsApp",
+    guideIntro: "Buying is simple and needs no account. Here are the steps:",
+    gd1: "Pick a product", gd1s: "Search or browse the categories, choose the offer that fits you and tap “Buy”.",
+    gd2: "Fill in your details", gd2s: "Your name and phone, plus anything the product needs (a game ID for example).",
+    gd3: "Pay", gd3s: "With EDAHABIA / CIB the payment confirms itself. With BaridiMob or Binance you transfer and upload the receipt.",
+    gd4: "Wait for delivery", gd4s: "Your order page shows a progress bar. Usually under an hour after payment is confirmed.",
+    gd5: "Get your account", gd5s: "The email and password (or code) appear on your order page. Save its link to come back any time.",
+    guideTip: "💡 Save your order page link: without Telegram it is the only way back to your order.",
+    pl1: "Before delivery", pl1s: "If we have not delivered after you paid, you can cancel and get a full refund.",
+    pl2: "If the account does not work", pl2s: "If the account or code does not work on delivery, open a support ticket within 24 hours and we replace it or refund you.",
+    pl3: "Warranty for the whole period", pl3s: "If the subscription stops before the period you paid for, through no fault of yours, we replace it or refund the remaining part.",
+    pl4: "Not covered", pl4s: "Changing the password or email of a shared account, sharing it with others, or breaking the original service's terms.",
+    pl5: "How refunds are paid", pl5s: "Back through the method you paid with, usually within 48 hours of approval.",
+    plNote: "Questions? Open a ticket from the support page or message us directly.",
     q1: "How long is delivery?", a1: "Usually under an hour after payment is confirmed. Follow it in “My orders”.",
     q2: "How do I receive the account?", a2: "Once confirmed and delivered, the email and password (or code) appear on your order page.",
     q3: "Do I need Telegram?", a3: "No. You can order, pay, track and open a support ticket entirely on the website.",
@@ -228,6 +256,14 @@
       h("a", {href, class: on(href) ? "on" : ""}, h("span", {}, icon), h("span", {}, label, badge ? h("span", {class: "badge"}, badge) : null))));
   }
 
+  function renderWa() {
+    const url = waUrl(); let b = document.getElementById("wa-fab");
+    if (!url || inTelegram) { if (b) b.remove(); return; }
+    if (!b) { b = h("a", {id: "wa-fab", class: "wa-fab", target: "_blank", rel: "noopener", "aria-label": L("waChat"), title: L("waChat")},
+      h("span", {"aria-hidden": "true", html: '<svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2l-.4-.2z"/></svg>'})); document.body.append(b); }
+    b.href = url;
+  }
+
   function renderFooter() {
     const sup = supportUrl();
     $("ftr").replaceChildren(h("div", {class: "wrap"},
@@ -236,7 +272,9 @@
         h("div", {}, h("h4", {}, L("shop")), h("a", {href: "#/all"}, L("all")),
           ...((data && data.categories) || []).slice(0, 4).map((c) => h("a", {href: `#/c/${c.id}`}, `${c.emoji} ${c.name}`))),
         h("div", {}, h("h4", {}, L("help")), h("a", {href: "#/support"}, L("support")), h("a", {href: "#/orders"}, L("orders")),
-          sup ? h("a", {href: sup, target: "_blank", rel: "noopener"}, "Telegram") : null)),
+          sup ? h("a", {href: sup, target: "_blank", rel: "noopener"}, "Telegram") : null,
+          waUrl() ? h("a", {href: waUrl(), target: "_blank", rel: "noopener"}, "WhatsApp") : null),
+        h("div", {}, h("h4", {}, L("info")), h("a", {href: "#/guide"}, L("guideT")), h("a", {href: "#/policy"}, L("policyT")))),
       h("p", {class: "center", style: "margin-top:18px"}, `© ${new Date().getFullYear()} ${(data && data.brand) || "H&M Store"} — ${L("rights")}`)));
   }
 
@@ -257,6 +295,26 @@
   const grid = (items) => items.length ? h("div", {class: "grid"}, items.map(productCard)) : h("p", {class: "empty"}, L("none"));
   const secHead = (title, link) => h("div", {class: "sec-h"}, h("h2", {}, title), link ? h("a", {href: link}, L("seeAll") + " ›") : null);
   const wrap = (...kids) => h("div", {class: "wrap"}, ...kids);
+
+  const waUrl = () => { const n = String(window.WHATSAPP || "").replace(/\D/g, ""); return n ? `https://wa.me/${n}` : null; };
+  function pageGuide() {
+    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", L("guideT")),
+      h("section", {class: "section doc"}, h("h1", {}, L("guideT")), h("p", {class: "muted"}, L("guideIntro")),
+        h("ol", {class: "gsteps doc-steps"}, [1, 2, 3, 4, 5].map((i) => h("li", {}, h("div", {}, h("b", {}, L("gd" + i)), h("p", {}, L("gd" + i + "s")))))),
+        h("p", {class: "doc-tip"}, L("guideTip")),
+        h("a", {class: "btn", href: "#/all"}, L("all") + " ›")),
+      faqSection());
+  }
+  function pagePolicy() {
+    const sup = supportUrl(), wa = waUrl();
+    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", L("policyT")),
+      h("section", {class: "section doc"}, h("h1", {}, L("policyT")),
+        h("div", {class: "doc-list"}, [1, 2, 3, 4, 5].map((i) => h("div", {class: "box"}, h("h3", {}, L("pl" + i)), h("p", {}, L("pl" + i + "s"))))),
+        h("p", {class: "muted"}, L("plNote")),
+        h("div", {class: "doc-cta"}, h("a", {class: "btn", href: "#/support"}, "🎫 " + L("tkT")),
+          wa ? h("a", {class: "btn ghost", href: wa, target: "_blank", rel: "noopener"}, "WhatsApp") : null,
+          sup ? h("a", {class: "btn ghost", href: sup, target: "_blank", rel: "noopener"}, "Telegram") : null)));
+  }
 
   function howSection() {
     return h("section", {class: "section", id: "how"}, secHead(L("howT")),
@@ -682,12 +740,14 @@
     else if (seg[0] === "checkout") node = pageCheckout(seg[1]);
     else if (seg[0] === "orders") node = pageOrders();
     else if (seg[0] === "o") { const [c, tk] = (seg[1] || "").split("."); node = await pageOrder(c, tk, qs); }
+    else if (seg[0] === "guide") node = pageGuide();
+    else if (seg[0] === "policy") node = pagePolicy();
     else if (seg[0] === "support") node = pageSupport(qs.get("order"));
     else if (seg[0] === "t") { const [c, tk] = (seg[1] || "").split("."); node = await pageTicket(c, tk); }
     else node = pageHome();
     if (ticket !== busy) return;  // a newer navigation won
     view.replaceChildren(node);
-    renderNav();
+    renderNav(); renderWa();
     if (!quiet) window.scrollTo(0, 0);
     if (inTelegram) { if (seg.length) tg.BackButton.show(); else tg.BackButton.hide(); }
   }
