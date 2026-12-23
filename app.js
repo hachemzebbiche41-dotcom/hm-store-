@@ -28,7 +28,7 @@
     gd5: "استلم حسابك", gd5s: "الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك. احفظ رابط الصفحة باش ترجعلها وقتما تحب.",
     guideTip: "💡 احفظ رابط صفحة طلبك: هو الطريق الوحيد باش تشوف طلبك إذا ما عندكش تيليغرام.",
     pl1: "قبل التسليم", pl1s: "إذا ما سلمناش طلبك بعد ما خلصت، تقدر تلغيه ونرجعولك دراهمك كاملين.",
-    pl2: "إذا الحساب ما خدمش", pl2s: "إذا الحساب ولا الكود ما خدمش كي استلمتو، افتح تذكرة دعم خلال 24 ساعة ونعطيوك واحد آخر ولا نرجعولك الدراهم.",
+    pl2: "إذا الحساب ما خدمش", pl2s: "إذا الحساب ولا الكود ما خدمش كي استلمتو، افتح تذكرة دعم ونبدلوهولك خلال 24 حتى 48 ساعة، ولا نرجعولك الدراهم.",
     pl3: "الضمان طول المدة", pl3s: "إذا الاشتراك حبس قبل ما تكمل المدة اللي خلصتها وما كانش بسببك، نعوضوه ولا نرجعولك الجزء اللي بقى.",
     pl4: "اللي ما يدخلش في الضمان", pl4s: "تبديل كلمة السر ولا الإيميل تاع حساب مشترك، مشاركتو مع ناس آخرين، ولا مخالفة شروط الخدمة الأصلية (Netflix، Spotify…).",
     pl5: "كيفاش ترجع دراهمك", pl5s: "نرجعو بنفس الطريقة اللي خلصت بيها، غالباً خلال 48 ساعة من الموافقة.",
@@ -73,7 +73,7 @@
     dirT: "تصفّح المتجر", trending: "الأكثر بحثاً:", sortBy: "ترتيب", sPop: "الأكثر طلباً", sLow: "السعر: الأرخص أولاً", sHigh: "السعر: الأغلى أولاً", sName: "الاسم",
     onlyOk: "المتوفر فقط", results: "{n} منتج", offers: "العروض", about: "الوصف", getIt: "كيفاش تستلم", colPlan: "الخطة", colSeller: "البائع",
     colDel: "التسليم", colPrice: "السعر", verified: "بائع موثّق", within1h: "خلال ساعة", nOffers: "{n} عروض", buyRow: "اشري",
-    g1: "تختار العرض وتدفع وترفع الوصل.", g2: "نحضرو الحساب ولا الكود، غالباً خلال ساعة.", g3: "المعلومات تبانلك في صفحة طلبك.", g4: "أي مشكل؟ افتح تذكرة ونعوضوك.",
+    g1: "تنقر «اشري» وتعمّر معلوماتك، ويوصلنا إشعار بطلبك.", g2: "تخلص وتبعث إثبات الدفع (صورة الوصل).", g3: "تستنى 1 حتى 2 ساعات حتى نأكدو الدفع.", g4: "تستلم الحساب في صفحة طلبك.", gNote: "🛡️ إذا الحساب ما خدمش، نبدلوهولك خلال 24 حتى 48 ساعة.", buySteps: "كيفاش تشري؟",
     allP: "كل المنتجات",
     dvT: "تسليم طلبك", dvLeft: "باقي تقريباً {n} دقيقة", dvSoon: "راهو قريب يوصل، شوية برك…", dvNow: "تم التسليم ✓",
     dv1: "استلمنا الدفع", dv1r: "استلمنا الوصل", dv2: "نتأكدو من الدفع", dv3: "نحضرو الحساب تاعك", dv4: "المراجعة الأخيرة", dv5: "تم التسليم",
@@ -97,7 +97,7 @@
     gd5: "Get your account", gd5s: "The email and password (or code) appear on your order page. Save its link to come back any time.",
     guideTip: "💡 Save your order page link: without Telegram it is the only way back to your order.",
     pl1: "Before delivery", pl1s: "If we have not delivered after you paid, you can cancel and get a full refund.",
-    pl2: "If the account does not work", pl2s: "If the account or code does not work on delivery, open a support ticket within 24 hours and we replace it or refund you.",
+    pl2: "If the account does not work", pl2s: "If the account or code does not work on delivery, open a support ticket and we replace it within 24 to 48 hours, or refund you.",
     pl3: "Warranty for the whole period", pl3s: "If the subscription stops before the period you paid for, through no fault of yours, we replace it or refund the remaining part.",
     pl4: "Not covered", pl4s: "Changing the password or email of a shared account, sharing it with others, or breaking the original service's terms.",
     pl5: "How refunds are paid", pl5s: "Back through the method you paid with, usually within 48 hours of approval.",
@@ -142,7 +142,7 @@
     dirT: "Browse the store", trending: "Trending:", sortBy: "Sort", sPop: "Most popular", sLow: "Price: low to high", sHigh: "Price: high to low", sName: "Name",
     onlyOk: "In stock only", results: "{n} products", offers: "Offers", about: "Description", getIt: "How you get it", colPlan: "Plan", colSeller: "Seller",
     colDel: "Delivery", colPrice: "Price", verified: "Verified seller", within1h: "within 1h", nOffers: "{n} offers", buyRow: "Buy",
-    g1: "Pick an offer, pay and upload the receipt.", g2: "We prepare the account or code, usually within an hour.", g3: "The details appear on your order page.", g4: "Any problem? Open a ticket and we fix it.",
+    g1: "Tap “Buy” and fill in your details; we get notified of your order.", g2: "Pay and send the payment proof (receipt photo).", g3: "Wait 1 to 2 hours while we confirm the payment.", g4: "Get the account on your order page.", gNote: "🛡️ If the account does not work, we replace it within 24 to 48 hours.", buySteps: "How to buy",
     allP: "All products",
     dvT: "Your delivery", dvLeft: "About {n} min left", dvSoon: "Almost there, just a moment…", dvNow: "Delivered ✓",
     dv1: "Payment received", dv1r: "Receipt received", dv2: "Checking the payment", dv3: "Preparing your account", dv4: "Final check", dv5: "Delivered",
@@ -268,7 +268,7 @@
         h("div", {}, h("h4", {}, L("help")), h("a", {href: "#/support"}, L("support")), h("a", {href: "#/orders"}, L("orders")),
           sup ? h("a", {href: sup, target: "_blank", rel: "noopener"}, "Telegram") : null,
           waUrl() ? h("a", {href: waUrl(), target: "_blank", rel: "noopener"}, "WhatsApp") : null),
-        h("div", {}, h("h4", {}, L("info")), h("a", {href: "#/guide"}, L("guideT")), h("a", {href: "#/policy"}, L("policyT")))),
+        h("div", {}, h("h4", {}, L("info")), h("a", {href: "#/policy"}, L("policyT")))),
       h("p", {class: "center", style: "margin-top:18px"}, `© ${new Date().getFullYear()} ${(data && data.brand) || "H&M Store"} — ${L("rights")}`)));
   }
 
@@ -291,14 +291,6 @@
   const wrap = (...kids) => h("div", {class: "wrap"}, ...kids);
 
   const waUrl = () => { const n = String(window.WHATSAPP || "").replace(/\D/g, ""); return n ? `https://wa.me/${n}` : null; };
-  function pageGuide() {
-    return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", L("guideT")),
-      h("section", {class: "section doc"}, h("h1", {}, L("guideT")), h("p", {class: "muted"}, L("guideIntro")),
-        h("ol", {class: "gsteps doc-steps"}, [1, 2, 3, 4, 5].map((i) => h("li", {}, h("div", {}, h("b", {}, L("gd" + i)), h("p", {}, L("gd" + i + "s")))))),
-        h("p", {class: "doc-tip"}, L("guideTip")),
-        h("a", {class: "btn", href: "#/all"}, L("all") + " ›")),
-      faqSection());
-  }
   function pagePolicy() {
     const sup = supportUrl(), wa = waUrl();
     return wrap(h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", L("policyT")),
@@ -451,12 +443,11 @@
         h("label", {class: "lsort"}, h("span", {class: "muted"}, L("sortBy")), sel)), rowsBox) : ask,
       about: h("div", {class: "box"}, p.desc ? h("p", {class: "desc", dir: "auto"}, p.desc) : null,
         h("ul", {class: "perks"}, ["perk1", "perk2", "perk3"].map((k) => h("li", {}, h("span", {"aria-hidden": "true"}, "✅"), L(k))))),
-      get: h("ol", {class: "gsteps"}, ["g1", "g2", "g3", "g4"].map((k) => h("li", {}, L(k)))),
     };
     const panelBox = h("div", {class: "ppanel"});
     const tabs = h("div", {class: "ptabs", role: "tablist"});
     const show = (k) => { tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); panelBox.replaceChildren(panels[k]); };
-    [["offers", p.plans.length ? `${L("offers")} (${p.plans.length})` : L("offers")], ["about", L("about")], ["get", L("getIt")]].forEach(([k, label]) =>
+    [["offers", p.plans.length ? `${L("offers")} (${p.plans.length})` : L("offers")], ["about", L("about")]].forEach(([k, label]) =>
       tabs.append(h("button", {type: "button", role: "tab", "data-k": k, onclick: () => show(k)}, label)));
     if (p.plans.length) drawRows();
     show("offers");
@@ -472,7 +463,11 @@
           h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
             h("span", {class: "badge-s"}, "🛡️ " + L("t3"))),
           p.plans.length ? h("div", {class: "ph-from"}, h("small", {}, L("from")), moneyEl(minPrice(p))) : null)),
-      tabs, panelBox, sticky);
+      tabs, panelBox,
+      h("section", {class: "buysteps"}, h("h3", {}, L("buySteps")),
+        h("ol", {class: "gsteps"}, ["g1", "g2", "g3", "g4"].map((k) => h("li", {}, L(k)))),
+        h("p", {class: "doc-tip"}, L("gNote"))),
+      sticky);
   }
 
   function startOrder(p, pl) {
@@ -734,7 +729,6 @@
     else if (seg[0] === "checkout") node = pageCheckout(seg[1]);
     else if (seg[0] === "orders") node = pageOrders();
     else if (seg[0] === "o") { const [c, tk] = (seg[1] || "").split("."); node = await pageOrder(c, tk, qs); }
-    else if (seg[0] === "guide") node = pageGuide();
     else if (seg[0] === "policy") node = pagePolicy();
     else if (seg[0] === "support") node = pageSupport(qs.get("order"));
     else if (seg[0] === "t") { const [c, tk] = (seg[1] || "").split("."); node = await pageTicket(c, tk); }
