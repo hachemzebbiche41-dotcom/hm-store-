@@ -11,11 +11,11 @@
   // ------------------------------------------------------------------ texts
   const AR = {
     search: "ابحث عن Netflix، ChatGPT، Spotify…", home: "الرئيسية", cats: "الأقسام", orders: "طلباتي", support: "الدعم",
-    heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال ساعة.",
+    heroT: "كل اشتراكاتك في بلاصة وحدة، بالدينار", heroP: "Netflix، ChatGPT، Spotify، Telegram Premium وغيرها. ادفع بـ BaridiMob أو Binance، واستلم حسابك خلال 1-2 ساعات.",
     browse: "تصفح المنتجات", howBtn: "كيفاش نطلب؟",
-    t1: "تسليم سريع", t1s: "غالباً خلال ساعة", t2: "دفع محلي", t2s: "BaridiMob / Binance / RedotPay", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
+    t1: "تسليم سريع", t1s: "غالباً خلال 1-2 ساعات", t2: "دفع محلي", t2s: "BaridiMob / Binance / RedotPay", t3: "ضمان", t3s: "نعوضك إذا كان مشكل", t4: "دعم 7/7", t4s: "تيليغرام أو تذكرة",
     allCats: "كل الأقسام", popular: "الأكثر طلباً", hotTag: "الأكثر مبيعاً", pickOffer: "اختار العرض", all: "كل المنتجات", seeAll: "عرض الكل", products: "{n} منتج",
-    from: "ابتداءً من", fast: "⚡ خلال ساعة", deal: "عرض", out: "غير متوفر", none: "ما لقينا حتى منتج.",
+    from: "ابتداءً من", fast: "⚡ خلال 1-2 سا", deal: "عرض", out: "غير متوفر", none: "ما لقينا حتى منتج.",
     howT: "كيفاش تطلب؟", h1: "اختار المنتج", h1s: "والخطة لي تناسبك", h2: "اطلب وادفع", h2s: "BaridiMob، Binance أو RedotPay",
     h3: "نأكدو الدفع", h3s: "تحوّل المبلغ وترفع صورة الوصل", h4: "استلم حسابك", h4s: "يبانلك في صفحة طلبك",
     payT: "طرق الدفع", faqT: "أسئلة شائعة",
@@ -24,7 +24,7 @@
     gd1: "اختار المنتج", gd1s: "حوس بالبحث ولا من الأقسام، ومن بعد اختار العرض (المدة) اللي يناسبك وانقر «اشري».",
     gd2: "عمّر معلوماتك", gd2s: "اسمك ورقم التيليفون، وإذا المنتج يحتاج (مثلاً ID تاع اللعبة) تكتبو هنا.",
     gd3: "خلّص", gd3s: "تحوّل المبلغ بـ BaridiMob ولا Binance ولا RedotPay، وترفع صورة الوصل. نأكدو الدفع بيدنا.",
-    gd4: "استنى التسليم", gd4s: "صفحة طلبك فيها شريط يوريك وين وصل الطلب. غالباً أقل من ساعة بعد تأكيد الدفع.",
+    gd4: "استنى التسليم", gd4s: "صفحة طلبك فيها شريط يوريك وين وصل الطلب. غالباً خلال 1-2 ساعات بعد تأكيد الدفع.",
     gd5: "استلم حسابك", gd5s: "الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك. احفظ رابط الصفحة باش ترجعلها وقتما تحب.",
     guideTip: "💡 احفظ رابط صفحة طلبك: هو الطريق الوحيد باش تشوف طلبك إذا ما عندكش تيليغرام.",
     pl1: "قبل التسليم", pl1s: "إذا ما سلمناش طلبك بعد ما خلصت، تقدر تلغيه ونرجعولك دراهمك كاملين.",
@@ -33,11 +33,11 @@
     pl4: "اللي ما يدخلش في الضمان", pl4s: "تبديل كلمة السر ولا الإيميل تاع حساب مشترك، مشاركتو مع ناس آخرين، ولا مخالفة شروط الخدمة الأصلية (Netflix، Spotify…).",
     pl5: "كيفاش ترجع دراهمك", pl5s: "نرجعو بنفس الطريقة اللي خلصت بيها، غالباً خلال 48 ساعة من الموافقة.",
     plNote: "عندك سؤال؟ افتح تذكرة من صفحة الدعم ولا راسلنا مباشرة.",
-    q1: "قداه ياخذ التسليم؟", a1: "غالباً أقل من ساعة بعد تأكيد الدفع. تقدر تتبع طلبك من «طلباتي».",
+    q1: "قداه ياخذ التسليم؟", a1: "غالباً خلال 1 حتى 2 ساعات بعد ما نأكدو الدفع. تقدر تتبع طلبك من «طلباتي».",
     q2: "كيفاش نستلم الحساب؟", a2: "كي نأكدو الدفع ونسلمو، الإيميل وكلمة السر (ولا الكود) يبانو في صفحة طلبك في الموقع.",
     q3: "واش لازم يكون عندي تيليغرام؟", a3: "لا. تقدر تطلب وتدفع وتتبع طلبك وتحل تذكرة دعم كامل من الموقع.",
     q4: "وإذا كان مشكل في الحساب؟", a4: "افتح تذكرة من صفحة الدعم ولا راسلنا في تيليغرام، ونحلوها في أقرب وقت.",
-    plans: "اختار الخطة", buy: "اشتري الآن", total: "المجموع", perk1: "تسليم يدوي غالباً خلال ساعة بعد تأكيد الدفع",
+    plans: "اختار الخطة", buy: "اشتري الآن", total: "المجموع", perk1: "تسليم يدوي غالباً خلال 1-2 ساعات بعد تأكيد الدفع",
     perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "السعر تاع هذا المنتج نعطيوهولك مباشرة، راسلنا.", soon: "قريباً", ask: "اسأل عن السعر", price: "السعر", askTg: "✈️ اسأل في تيليغرام",
     life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", pick: "اختار خطة",
     checkout: "إتمام الطلب", name: "الاسم الكامل", phone: "رقم الهاتف", method: "طريقة الدفع", next: "متابعة للدفع",
@@ -50,7 +50,7 @@
     cardT: "ادفع بالبطاقة", cardP: "تخلص في صفحة Chargily الآمنة، والطلب يتأكد وحدو.", payEd: "EDAHABIA (بريد الجزائر)", payCib: "CIB (البنك)",
     cardTest: "وضع التجربة: ما تخلصش بدراهم حقيقية.", cardChecking: "راهو يتأكد الدفع… الصفحة تتحدث وحدها.", cardFailed: "الدفع ما كملش. عاود جرب ولا بدّل البطاقة.",
     cardGo: "راك تتحول لصفحة الدفع…", e_card_unavailable: "الدفع بالبطاقة ما راهوش متوفر دروك. عاود بعد شوية ولا اتصل بالدعم.", e_card_disabled: "الدفع بالبطاقة مطفي.",
-    s1: "الطلب", s2: "الدفع", s3: "التأكيد", s4: "التسليم", wait: "غالباً خلال ساعة. الصفحة تتحدث وحدها.",
+    s1: "الطلب", s2: "الدفع", s3: "التأكيد", s4: "التسليم", wait: "غالباً خلال 1-2 ساعات. الصفحة تتحدث وحدها.",
     myEmpty: "ما عندك حتى طلب على هذا الجهاز.", needHelp: "عندك مشكل في هذا الطلب؟",
     supT: "مركز الدعم", supP: "عندك سؤال ولا مشكل في حساب؟ احنا هنا.", tgT: "راسلنا في تيليغرام", tgP: "الأسرع: رد غالباً في دقائق.",
     tgBtn: "فتح تيليغرام", tkT: "افتح تذكرة دعم", tkP: "ما عندكش تيليغرام؟ اكتبلنا هنا ونردو عليك في نفس الصفحة.",
@@ -72,7 +72,7 @@
     e_catalog_not_ready: "المتجر راهو يتحضر. عاود بعد دقيقة.",
     dirT: "تصفّح المتجر", trending: "الأكثر بحثاً:", sortBy: "ترتيب", sPop: "الأكثر طلباً", sLow: "السعر: الأرخص أولاً", sHigh: "السعر: الأغلى أولاً", sName: "الاسم",
     onlyOk: "المتوفر فقط", results: "{n} منتج", offers: "العروض", about: "الوصف", getIt: "كيفاش تستلم", colPlan: "الخطة", colSeller: "البائع",
-    colDel: "التسليم", colPrice: "السعر", verified: "بائع موثّق", within1h: "خلال ساعة", nOffers: "{n} عروض", buyRow: "اشري",
+    colDel: "التسليم", colPrice: "السعر", verified: "بائع موثّق", within1h: "خلال 1-2 سا", nOffers: "{n} عروض", buyRow: "اشري",
     g1: "تنقر «اشري» وتعمّر معلوماتك، ويوصلنا إشعار بطلبك.", g2: "تخلص وتبعث إثبات الدفع (صورة الوصل).", g3: "تستنى 1 حتى 2 ساعات حتى نأكدو الدفع.", g4: "تستلم الحساب في صفحة طلبك.", gNote: "🛡️ إذا الحساب ما خدمش، نبدلوهولك خلال 24 حتى 48 ساعة.", buySteps: "كيفاش تشري؟",
     allP: "كل المنتجات",
     dvT: "تسليم طلبك", dvLeft: "باقي تقريباً {n} دقيقة", dvSoon: "راهو قريب يوصل، شوية برك…", dvNow: "تم التسليم ✓",
@@ -80,11 +80,11 @@
   };
   const EN = {
     search: "Search Netflix, ChatGPT, Spotify…", home: "Home", cats: "Categories", orders: "My orders", support: "Support",
-    heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay by BaridiMob, Binance or RedotPay and get your account within an hour.",
+    heroT: "All your subscriptions in one place, in dinar", heroP: "Netflix, ChatGPT, Spotify, Telegram Premium and more. Pay by BaridiMob, Binance or RedotPay and get your account within 1-2 hours.",
     browse: "Browse products", howBtn: "How it works",
-    t1: "Fast delivery", t1s: "Usually within 1 hour", t2: "Local payment", t2s: "BaridiMob / Binance / RedotPay", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
+    t1: "Fast delivery", t1s: "Usually within 1-2 hours", t2: "Local payment", t2s: "BaridiMob / Binance / RedotPay", t3: "Warranty", t3s: "We fix any issue", t4: "7/7 support", t4s: "Telegram or ticket",
     allCats: "All categories", popular: "Best sellers", hotTag: "Best seller", pickOffer: "Choose an offer", all: "All products", seeAll: "See all", products: "{n} products",
-    from: "from", fast: "⚡ within 1h", deal: "Deal", out: "Unavailable", none: "No products found.",
+    from: "from", fast: "⚡ within 1-2h", deal: "Deal", out: "Unavailable", none: "No products found.",
     howT: "How to order", h1: "Pick a product", h1s: "and the plan you need", h2: "Order and pay", h2s: "BaridiMob, Binance or RedotPay",
     h3: "We confirm", h3s: "Cards confirm by themselves; transfers need the receipt", h4: "Get your account", h4s: "Shown on your order page",
     payT: "Payment methods", faqT: "FAQ",
@@ -93,7 +93,7 @@
     gd1: "Pick a product", gd1s: "Search or browse the categories, choose the offer that fits you and tap “Buy”.",
     gd2: "Fill in your details", gd2s: "Your name and phone, plus anything the product needs (a game ID for example).",
     gd3: "Pay", gd3s: "Transfer with BaridiMob, Binance or RedotPay and upload the receipt. We confirm it by hand.",
-    gd4: "Wait for delivery", gd4s: "Your order page shows a progress bar. Usually under an hour after payment is confirmed.",
+    gd4: "Wait for delivery", gd4s: "Your order page shows a progress bar. Usually 1-2 hours after payment is confirmed.",
     gd5: "Get your account", gd5s: "The email and password (or code) appear on your order page. Save its link to come back any time.",
     guideTip: "💡 Save your order page link: without Telegram it is the only way back to your order.",
     pl1: "Before delivery", pl1s: "If we have not delivered after you paid, you can cancel and get a full refund.",
@@ -102,11 +102,11 @@
     pl4: "Not covered", pl4s: "Changing the password or email of a shared account, sharing it with others, or breaking the original service's terms.",
     pl5: "How refunds are paid", pl5s: "Back through the method you paid with, usually within 48 hours of approval.",
     plNote: "Questions? Open a ticket from the support page or message us directly.",
-    q1: "How long is delivery?", a1: "Usually under an hour after payment is confirmed. Follow it in “My orders”.",
+    q1: "How long is delivery?", a1: "Usually 1-2 hours after payment is confirmed. Follow it in “My orders”.",
     q2: "How do I receive the account?", a2: "Once confirmed and delivered, the email and password (or code) appear on your order page.",
     q3: "Do I need Telegram?", a3: "No. You can order, pay, track and open a support ticket entirely on the website.",
     q4: "What if the account has a problem?", a4: "Open a ticket from the Support page or message us on Telegram.",
-    plans: "Choose a plan", buy: "Buy now", total: "Total", perk1: "Manual delivery, usually within 1 hour of payment",
+    plans: "Choose a plan", buy: "Buy now", total: "Total", perk1: "Manual delivery, usually within 1-2 hours of payment",
     perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "Ask us for this product's price.", soon: "Soon", ask: "Ask for price", price: "Price", askTg: "✈️ Ask on Telegram",
     life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", pick: "Pick a plan",
     checkout: "Checkout", name: "Full name", phone: "Phone number", method: "Payment method", next: "Continue to payment",
@@ -119,7 +119,7 @@
     cardT: "Pay by card", cardP: "You pay on Chargily's secure page and the order is confirmed automatically.", payEd: "EDAHABIA (Algérie Poste)", payCib: "CIB (bank card)",
     cardTest: "Test mode: no real money is charged.", cardChecking: "Checking your payment… this page updates by itself.", cardFailed: "The payment didn't go through. Try again or use another card.",
     cardGo: "Taking you to the payment page…", e_card_unavailable: "Card payment isn't available right now. Try again shortly or contact support.", e_card_disabled: "Card payment is turned off.",
-    s1: "Order", s2: "Payment", s3: "Check", s4: "Delivery", wait: "Usually within 1 hour. This page updates by itself.",
+    s1: "Order", s2: "Payment", s3: "Check", s4: "Delivery", wait: "Usually within 1-2 hours. This page updates by itself.",
     myEmpty: "No orders on this device yet.", needHelp: "Problem with this order?",
     supT: "Support center", supP: "A question or a problem with an account? We're here.", tgT: "Message us on Telegram", tgP: "Fastest: replies usually within minutes.",
     tgBtn: "Open Telegram", tkT: "Open a support ticket", tkP: "No Telegram? Write to us here and we answer on the same page.",
@@ -141,7 +141,7 @@
     e_catalog_not_ready: "The store is getting ready. Try again in a minute.",
     dirT: "Browse the store", trending: "Trending:", sortBy: "Sort", sPop: "Most popular", sLow: "Price: low to high", sHigh: "Price: high to low", sName: "Name",
     onlyOk: "In stock only", results: "{n} products", offers: "Offers", about: "Description", getIt: "How you get it", colPlan: "Plan", colSeller: "Seller",
-    colDel: "Delivery", colPrice: "Price", verified: "Verified seller", within1h: "within 1h", nOffers: "{n} offers", buyRow: "Buy",
+    colDel: "Delivery", colPrice: "Price", verified: "Verified seller", within1h: "within 1-2h", nOffers: "{n} offers", buyRow: "Buy",
     g1: "Tap “Buy” and fill in your details; we get notified of your order.", g2: "Pay and send the payment proof (receipt photo).", g3: "Wait 1 to 2 hours while we confirm the payment.", g4: "Get the account on your order page.", gNote: "🛡️ If the account does not work, we replace it within 24 to 48 hours.", buySteps: "How to buy",
     allP: "All products",
     dvT: "Your delivery", dvLeft: "About {n} min left", dvSoon: "Almost there, just a moment…", dvNow: "Delivered ✓",
@@ -560,9 +560,9 @@
     return h("div", {class: "wrap"}, h("div", {class: "narrow"}, parts));
   }
 
-  // GG-style delivery tracker: fills little by little over the promised hour, stage by stage.
+  // GG-style delivery tracker: fills little by little over the promised 1-2 hours, stage by stage.
   // Time comes from the server (paid_at / now) so a wrong phone clock can't jump it.
-  const DV_MIN = 60, DV_STAGES = [[0, "dv1"], [5, "dv2"], [15, "dv3"], [45, "dv4"]];
+  const DV_MIN = 120, DV_STAGES = [[0, "dv1"], [10, "dv2"], [30, "dv3"], [90, "dv4"]];
   function deliveryBar(o) {
     const done = o.status === "delivered";
     const start = Date.parse(o.paid_at || o.updated_at || o.created_at);
@@ -573,7 +573,7 @@
     const list = h("ol", {class: "dv-list"}, DV_STAGES.map(([, k], i) => h("li", {}, L(i === 0 && o.receipt ? "dv1r" : k))), h("li", {}, L("dv5")));
     const draw = () => {
       const mins = Math.max(0, (Date.now() + skew - start) / 60000);
-      // eases toward 95% across the hour and waits there until we really deliver
+      // eases toward 95% across the two hours and waits there until we really deliver
       const p = done ? 100 : Math.min(95, Math.round(95 * (1 - Math.pow(1 - Math.min(mins, DV_MIN) / DV_MIN, 1.6))));
       fill.style.width = p + "%";
       pct.textContent = p + "%";
