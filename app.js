@@ -7,6 +7,8 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== "unknown");
   const params = new URLSearchParams(location.search);
+  // Telegram puts its launch data in the #hash, which is where our own page address lives: drop it (the SDK has read it)
+  if (/^#tgWebApp/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 
   // ------------------------------------------------------------------ texts
   const AR = {
@@ -215,7 +217,7 @@
   const available = (p) => p.plans.some((x) => x.ok);
   const minPrice = (p) => { const ok = p.plans.filter((x) => x.ok); const src = ok.length ? ok : p.plans; return Math.min(...src.map((x) => Number(x.price))); };
   const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[ً-ٟ̀-ͯ]/g, "").trim();
-  const webShop = () => !inTelegram && API && data && (data.methods || []).length > 0;
+  const webShop = () => (!inTelegram || (data && data.cloud)) && API && data && (data.methods || []).length > 0;
   const supportUrl = () => data && (data.support ? `https://t.me/${data.support}` : data.bot ? `https://t.me/${data.bot}` : null);
 
   async function api(path, opts = {}) {
@@ -508,7 +510,8 @@
       go.disabled = true;
       try {
         const o = await api("/api/orders", {method: "POST", headers: {"content-type": "application/json"},
-          body: JSON.stringify({plan: pl.id, method: method.code, name: name.value, phone: phone.value, input: extra ? extra.value : undefined, hp: hp.value})});
+          body: JSON.stringify({plan: pl.id, method: method.code, name: name.value, phone: phone.value, input: extra ? extra.value : undefined, hp: hp.value,
+            tg: inTelegram && tg.initData ? tg.initData : undefined})});
         ORD.put({code: o.code, token: o.token, product: o.product, plan: o.plan, amount: o.amount, at: Date.now()});
         location.hash = `#/o/${o.code}`;
       } catch (e) { showErr(err, errText(e)); go.disabled = false; }
@@ -525,11 +528,14 @@
   async function pageOrder(code, token, qs) {
     if (token && !ORD.token(code)) ORD.put({code, token, product: code, plan: "", amount: "0", at: Date.now()});
     token = token || ORD.token(code);
+    // opened from the bot on a device that has no secret link: Telegram's signature identifies the customer
+    const viaTg = !token && inTelegram && !!tg.initData;
+    if (viaTg) token = "tg:" + tg.initData;
     if (!token) return pageOrders();
     let o;
     try { o = await api(`/api/orders/${encodeURIComponent(code)}`, {headers: {"x-order-token": token}}); }
     catch (e) { return wrap(h("div", {class: "narrow"}, h("p", {class: "err"}, errText(e)))); }
-    ORD.put({code: o.code, token, product: o.product, plan: o.plan, amount: o.amount, status: o.status, at: Date.now()});
+    if (!viaTg) ORD.put({code: o.code, token, product: o.product, plan: o.plan, amount: o.amount, status: o.status, at: Date.now()});
     const STEPS = {pending_payment: 1, submitted: 2, confirmed: 3, delivered: 4};
     const n = STEPS[o.status] || 0;
     const parts = [
@@ -548,7 +554,7 @@
     if (o.status === "rejected" && o.note) parts.push(h("div", {class: "box"}, o.note));
     if (o.status === "delivered" && o.delivery) parts.push(h("div", {class: "box delivery"}, h("h3", {}, L("delivery")), h("pre", {}, o.delivery), h("div", {style: "height:10px"}), copyBtn(o.delivery)));
     const url = `${location.origin}${location.pathname}#/o/${o.code}.${token}`;
-    parts.push(h("div", {class: "box"}, h("b", {}, L("link")), h("p", {class: "muted", style: "margin:6px 0 10px"}, L("linkHint")), copyBtn(url)));
+    if (!viaTg) parts.push(h("div", {class: "box"}, h("b", {}, L("link")), h("p", {class: "muted", style: "margin:6px 0 10px"}, L("linkHint")), copyBtn(url)));
     const actions = h("div", {class: "row"}, h("a", {class: "btn ghost", href: `#/support?order=${o.code}`}, "💬 " + L("needHelp")));
     if (o.status === "pending_payment") actions.append(h("button", {class: "btn ghost", type: "button", onclick: async () => {
       if (!confirm(L("cancelSure"))) return;
@@ -743,7 +749,11 @@
   // legacy links: ?p=<product id> and #o=CODE.TOKEN
   function legacy() {
     const p = params.get("p");
-    if (p && !location.hash) location.replace(`#/p/${p.replace(/\D/g, "")}`);
+    const once = (to) => { if (!location.hash) location.replace(to); };
+    if (p) once(`#/p/${p.replace(/\D/g, "")}`);
+    // links sent by the bot: ?buy=<plan id> and ?order=CODE
+    if (/^\d{1,9}$/.test(params.get("buy") || "")) once(`#/checkout/${params.get("buy")}`);
+    if (/^W[A-Z2-9]{7}$/.test(params.get("order") || "")) once(`#/o/${params.get("order")}`);
     const m = /^#o=([A-Z0-9]{8})(?:\.([A-Za-z0-9_-]{20,64}))?$/.exec(location.hash);
     if (m) location.replace(`#/o/${m[1]}${m[2] ? "." + m[2] : ""}`);
   }
@@ -777,12 +787,12 @@
     try { fresh = await fetchCatalog(); JSON.parse(fresh); } catch (_) { fresh = null; }
     if (fresh && fresh !== cached) {
       try { localStorage.setItem(CAT_KEY, fresh); } catch (_) {}
-      const first = !data;
+      const first = !data, couldOrder = !!webShop();
       data = prepare(JSON.parse(fresh));
       chrome();
       // re-draw only pages that hold no half-filled form
       if (first) { legacy(); route(); }
-      else if (/^(#\/?|#\/all|#\/c\/\d+|#\/p\/\d+)?$/.test(location.hash)) route(true);
+      else if (/^(#\/?|#\/all|#\/c\/\d+|#\/p\/\d+)?$/.test(location.hash) || (!couldOrder && webShop())) route(true);
     } else if (!data) { chrome(); route(); }
   }
 

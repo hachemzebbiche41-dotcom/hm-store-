@@ -25,8 +25,8 @@
   const ST = {pending_payment: "بانتظار الدفع", submitted: "وصل جديد", confirmed: "مؤكد (لازم تسلّم)", delivered: "تم التسليم", rejected: "مرفوض", cancelled: "ملغى"};
   const TK = {open: "مفتوحة", answered: "تم الرد", closed: "مغلقة"};
   const ERR = {bad_password: "كلمة السر غالطة", too_many_attempts: "محاولات كثيرة، استنى 15 دقيقة", panel_disabled: "لوحة التحكم مازال ما تفعّلتش (ADMIN_PASSWORD)",
-    already_processed: "الطلب تبدّل من قبل، حدّث الصفحة", bad_price: "السعر غالط", bad_name: "اكتب اسم الخطة", bad_days: "عدد الأيام غالط",
-    plan_syncing: "هذي الخطة جديدة، استنى دقيقتين حتى يسجلها البوت", nothing_to_change: "ما بدلت والو", catalog_not_ready: "البوت مازال ما بعثش المنتجات", delivery_required: "اكتب معلومات الحساب", unauthorized: "انتهت الجلسة، ادخل من جديد"};
+    already_processed: "الطلب تبدّل من قبل، حدّث الصفحة", bad_price: "السعر غالط", bad_name: "اكتب الاسم", bad_days: "عدد الأيام غالط",
+    bad_category: "اختار القسم", plan_syncing: "هذي الخطة جديدة، استنى دقيقتين حتى يسجلها البوت", nothing_to_change: "ما بدلت والو", catalog_not_ready: "البوت مازال ما بعثش المنتجات", delivery_required: "اكتب معلومات الحساب", unauthorized: "انتهت الجلسة، ادخل من جديد"};
 
   async function api(path, opt = {}) {
     const headers = Object.assign({}, opt.headers || {}, tok ? {authorization: `Bearer ${tok}`} : {});
@@ -202,11 +202,13 @@
               if (price.value.trim() !== String(pl.price)) b.price = price.value;
               if (old.value.trim() !== String(pl.old || "")) b.old = old.value.trim() || null;
               if (!Object.keys(b).length) return toast(ERR.nothing_to_change);
-              save(`/api/admin/catalog/plans/${pl.id}`, b, "تسجّل ✅ (يتزامن مع البوت خلال دقيقتين)");
+              save(`/api/admin/catalog/plans/${pl.id}`, b, cat.cloud ? "تسجّل ✅" : "تسجّل ✅ (يتزامن مع البوت خلال دقيقتين)");
             }}, "حفظ"),
             h("button", {class: "btn red", type: "button", title: "إخفاء", onclick: () => {
               if (confirm(`نخبّي "${pl.name}" من الموقع والبوت؟`)) save(`/api/admin/catalog/plans/${pl.id}`, {action: "hide"}, "تخبّات");
-            }}, "🙈")],
+            }}, "🙈"),
+            cat.cloud ? h("button", {class: "btn", type: "button", title: pl.ok ? "اضغط كي يخلاص" : "اضغط كي يرجع",
+              onclick: () => save(`/api/admin/catalog/plans/${pl.id}`, {ok: !pl.ok}, pl.ok ? "تسجّل: ما كانش دروك" : "رجع متوفر ✅")}, pl.ok ? "🟢 كاين" : "🔴 ما كانش") : null],
           pending && pl.id < 1000000000 ? h("span", {class: "pill"}, "⏳") : null));
     };
     const addForm = (p) => {
@@ -222,18 +224,39 @@
         h("label", {class: "pf"}, h("small", {}, "السعر القديم"), old),
         h("div", {class: "pbtns"}, h("button", {class: "btn green", type: "submit"}, "زيد")));
     };
+    // name / category / description / hide: only when the bot runs in the cloud (otherwise the PC database decides)
+    const catSelect = (id) => h("select", {}, (cat.categories || []).map((c) => { const o = h("option", {value: c.id}, `${c.emoji || ""} ${c.name}`); o.selected = c.id === id; return o; }));
+    const productForm = (p, c) => {
+      const name = h("input", {type: "text", value: p ? p.name : "", maxlength: 64, dir: "auto", placeholder: "Netflix"});
+      const desc = h("input", {type: "text", value: p ? p.desc || "" : "", maxlength: 1000, dir: "auto"});
+      const input = h("input", {type: "text", value: p ? p.input || "" : "", maxlength: 64, dir: "auto", placeholder: "Player ID"});
+      const sel = catSelect(c ? c.id : null);
+      return h("form", {class: "prow add", onsubmit: (e) => { e.preventDefault();
+        save(p ? `/api/admin/catalog/products/${p.id}` : "/api/admin/catalog/products",
+          {name: name.value, desc: desc.value, input: input.value, category_id: Number(sel.value)}, p ? "تسجّل ✅" : "تزاد المنتج ✅ زيدلو خطة وسعر"); }},
+        h("label", {class: "pf grow"}, h("small", {}, p ? "اسم المنتج" : "➕ منتج جديد"), name),
+        h("label", {class: "pf"}, h("small", {}, "القسم"), sel),
+        h("label", {class: "pf grow"}, h("small", {}, "الوصف"), desc),
+        h("label", {class: "pf"}, h("small", {}, "معلومة نطلبوها من الزبون (اختياري)"), input),
+        h("div", {class: "pbtns"}, h("button", {class: "btn" + (p ? "" : " green"), type: "submit"}, p ? "حفظ المنتج" : "زيد"),
+          p ? h("button", {class: "btn" + (p.hidden ? " green" : " red"), type: "button", onclick: () => {
+            if (p.hidden || confirm(`نخبّي "${p.name}" من الموقع؟`)) save(`/api/admin/catalog/products/${p.id}`, {hidden: !p.hidden}, p.hidden ? "رجع يبان ✅" : "تخبّى");
+          }}, p.hidden ? "👁️ بيّنو" : "🙈 خبّي المنتج") : null));
+    };
     const blocks = [];
     for (const c of cat.categories || []) for (const p of c.products || []) {
       const el = h("details", {class: "box pprod"}, h("summary", {},
         h("b", {}, p.name), " ", h("small", {class: "muted"}, `${c.emoji} ${c.name}`), " ",
-        h("span", {class: "pill " + ((p.plans || []).length ? "delivered" : "open")}, (p.plans || []).length ? `${p.plans.length} خطط` : "بلا سعر")),
-        h("div", {class: "plist"}, (p.plans || []).map(planRow), addForm(p)));
+        h("span", {class: "pill " + ((p.plans || []).length ? "delivered" : "open")}, (p.plans || []).length ? `${p.plans.length} خطط` : "بلا سعر"),
+        p.hidden ? h("span", {class: "pill"}, "🙈 مخبّي") : null),
+        h("div", {class: "plist"}, (p.plans || []).map(planRow), addForm(p), cat.cloud ? productForm(p, c) : null));
       el.dataset.q = `${p.name} ${c.name}`.toLowerCase();
       blocks.push(el);
     }
     q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); blocks.forEach((b) => (b.hidden = v && !b.dataset.q.includes(v))); });
     return h("div", {},
-      h("p", {class: "muted"}, "بدّل السعر واضغط حفظ: يبان في الموقع ديراكت، والبوت يسجلو عندو خلال دقيقتين ويبعثلك رسالة في تيليغرام. المنتجات الجداد ولا الأقسام زيدهم من البوت (/admin)."),
+      h("p", {class: "muted"}, cat.cloud ? "بدّل واضغط حفظ: يبان في الموقع خلال 30 ثانية." : "بدّل السعر واضغط حفظ: يبان في الموقع ديراكت، والبوت يسجلو عندو خلال دقيقتين ويبعثلك رسالة في تيليغرام. المنتجات الجداد ولا الأقسام زيدهم من البوت (/admin)."),
+      cat.cloud ? h("div", {class: "box", style: "margin:10px 0"}, productForm(null, null)) : null,
       h("div", {style: "margin:10px 0"}, q), h("div", {class: "rlist"}, blocks));
   }
 
