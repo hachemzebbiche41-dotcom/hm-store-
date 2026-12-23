@@ -174,12 +174,6 @@
   const copyBtn = (value) => h("button", {class: "copy", type: "button", onclick: async () => {
     try { await navigator.clipboard.writeText(value); toast(L("copied")); } catch (_) { toast(value); } }}, L("copy"));
 
-  function setLogo(src) {
-    const img = new Image();
-    img.onload = () => document.querySelectorAll(".logo-mark").forEach((m) => { m.classList.add("img"); m.replaceChildren(img.cloneNode()); });
-    img.alt = ""; img.src = src;
-  }
-
   // ------------------------------------------------------------------ brand tiles
   const BRANDS = [
     [/netflix/i, "#E50914", "#fff", "N", "netflix"], [/spotify/i, "#1DB954", "#06210f", "♫", "spotify"], [/chatgpt|openai/i, "#10A37F", "#fff", "✦", "openai"],
@@ -441,7 +435,7 @@
         h("div", {class: "orow ohead", role: "row"}, ...["colPlan", "colSeller", "colDel", "colPrice", ""].map((k) => h("span", {role: "columnheader"}, k ? L(k) : ""))),
         ...pls.map((pl) => h("div", {class: "orow" + (pl.ok ? "" : " off"), role: "row"},
           h("span", {class: "oplan", role: "cell"}, h("b", {}, pl.name), h("small", {}, pl.ok ? dur(pl.days) : L("out"))),
-          h("span", {class: "oseller", role: "cell"}, h("i", {"aria-hidden": "true"}, "H&M"), h("span", {}, h("b", {}, brand), h("small", {}, "✓ " + L("verified")))),
+          h("span", {class: "oseller", role: "cell"}, h("img", {src: "logo.svg?v=1", alt: "", width: "32", height: "32"}), h("span", {}, h("b", {}, brand), h("small", {}, "✓ " + L("verified")))),
           h("span", {class: "odel", role: "cell"}, "⚡ " + L("within1h")),
           h("span", {class: "oprice", role: "cell"}, pl.old ? moneyEl(pl.old, "old") : null, moneyEl(pl.price)),
           h("span", {class: "obuy", role: "cell"}, h("button", {class: "btn", type: "button", disabled: !pl.ok, onclick: () => startOrder(p, pl)},
@@ -780,7 +774,6 @@
     return await r.text();
   }
   async function load() {
-    if (API) setLogo(API + "/api/logo");
     let cached = null;
     try { cached = localStorage.getItem(CAT_KEY); } catch (_) {}
     if (cached) { try { data = prepare(JSON.parse(cached)); } catch (_) { data = null; cached = null; } }
