@@ -241,14 +241,16 @@
         h("div", {class: "pbtns"}, h("button", {class: "btn" + (p ? "" : " green"), type: "submit"}, p ? "حفظ المنتج" : "زيد"),
           p ? h("button", {class: "btn" + (p.hidden ? " green" : " red"), type: "button", onclick: () => {
             if (p.hidden || confirm(`نخبّي "${p.name}" من الموقع؟`)) save(`/api/admin/catalog/products/${p.id}`, {hidden: !p.hidden}, p.hidden ? "رجع يبان ✅" : "تخبّى");
-          }}, p.hidden ? "👁️ بيّنو" : "🙈 خبّي المنتج") : null));
+          }}, p.hidden ? "👁️ بيّنو" : "🙈 خبّي المنتج") : null,
+          p ? h("button", {class: "btn", type: "button", onclick: () => save(`/api/admin/catalog/products/${p.id}`, {soon: !p.soon}, p.soon ? "رجع للبيع ✅" : "ولّى: قريباً ⏳")},
+            p.soon ? "🛒 ابدا البيع" : "⏳ قريباً") : null));
     };
     const blocks = [];
     for (const c of cat.categories || []) for (const p of c.products || []) {
       const el = h("details", {class: "box pprod"}, h("summary", {},
         h("b", {}, p.name), " ", h("small", {class: "muted"}, `${c.emoji} ${c.name}`), " ",
         h("span", {class: "pill " + ((p.plans || []).length ? "delivered" : "open")}, (p.plans || []).length ? `${p.plans.length} خطط` : "بلا سعر"),
-        p.hidden ? h("span", {class: "pill"}, "🙈 مخبّي") : null),
+        p.hidden ? h("span", {class: "pill"}, "🙈 مخبّي") : null, p.soon ? h("span", {class: "pill"}, "⏳ قريباً") : null),
         h("div", {class: "plist"}, (p.plans || []).map(planRow), addForm(p), cat.cloud ? productForm(p, c) : null));
       el.dataset.q = `${p.name} ${c.name}`.toLowerCase();
       blocks.push(el);

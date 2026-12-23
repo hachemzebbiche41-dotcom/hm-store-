@@ -40,7 +40,7 @@
     q3: "واش لازم يكون عندي تيليغرام؟", a3: "لا. تقدر تطلب وتدفع وتتبع طلبك وتحل تذكرة دعم كامل من الموقع.",
     q4: "وإذا كان مشكل في الحساب؟", a4: "افتح تذكرة من صفحة الدعم ولا راسلنا في تيليغرام، ونحلوها في أقرب وقت.",
     plans: "اختار الخطة", buy: "اشتري الآن", total: "المجموع", perk1: "تسليم يدوي غالباً خلال 1-2 ساعات بعد تأكيد الدفع",
-    perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "السعر تاع هذا المنتج نعطيوهولك مباشرة، راسلنا.", soon: "قريباً", ask: "اسأل عن السعر", price: "السعر", askTg: "✈️ اسأل في تيليغرام",
+    perk2: "معلومات الحساب تبانلك في صفحة طلبك", perk3: "دعم بعد البيع عبر تيليغرام أو تذكرة", noplans: "السعر تاع هذا المنتج نعطيوهولك مباشرة، راسلنا.", soon: "قريباً", soonTxt: "هذا المنتج جاي قريباً في المتجر. عاود زورنا، ولا راسلنا إذا تحب نعلموك كي يتوفر.", ask: "اسأل عن السعر", price: "السعر", askTg: "✈️ اسأل في تيليغرام",
     life: "مدى الحياة", d: "{n} يوم", m: "{n} شهر", y: "{n} سنة", pick: "اختار خطة",
     checkout: "إتمام الطلب", name: "الاسم الكامل", phone: "رقم الهاتف", method: "طريقة الدفع", next: "متابعة للدفع",
     order: "الطلب", pay: "حوّل المبلغ بالضبط ومن بعد ارفع صورة الوصل", copy: "نسخ", copied: "تم النسخ ✓",
@@ -109,7 +109,7 @@
     q3: "Do I need Telegram?", a3: "No. You can order, pay, track and open a support ticket entirely on the website.",
     q4: "What if the account has a problem?", a4: "Open a ticket from the Support page or message us on Telegram.",
     plans: "Choose a plan", buy: "Buy now", total: "Total", perk1: "Manual delivery, usually within 1-2 hours of payment",
-    perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "Ask us for this product's price.", soon: "Soon", ask: "Ask for price", price: "Price", askTg: "✈️ Ask on Telegram",
+    perk2: "Account details appear on your order page", perk3: "After-sale support via Telegram or ticket", noplans: "Ask us for this product's price.", soon: "Coming soon", soonTxt: "This product is coming to the store soon. Check back, or message us and we will tell you when it is available.", ask: "Ask for price", price: "Price", askTg: "✈️ Ask on Telegram",
     life: "Lifetime", d: "{n} days", m: "{n} months", y: "{n} year(s)", pick: "Pick a plan",
     checkout: "Checkout", name: "Full name", phone: "Phone number", method: "Payment method", next: "Continue to payment",
     order: "Order", pay: "Send the exact amount, then upload a photo of the receipt", copy: "Copy", copied: "Copied ✓",
@@ -286,7 +286,7 @@
       h("div", {class: "body"}, h("div", {class: "name"}, p.name), h("div", {class: "sub"}, `${p.cat.emoji} ${p.cat.name}`),
         p.plans.length ? h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("from")), h("div", {class: "price"}, moneyEl(minPrice(p)))),
           h("span", {class: "fast"}, L("fast")))
-          : h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("price")), h("div", {class: "price soon"}, L("ask"))), h("span", {class: "fast"}, "💬"))));
+          : h("div", {class: "foot"}, h("div", {}, h("div", {class: "from"}, L("price")), h("div", {class: "price soon"}, L(p.soon ? "soon" : "ask"))), h("span", {class: "fast"}, p.soon ? "⏳" : "💬"))));
   }
   const grid = (items) => items.length ? h("div", {class: "grid"}, items.map(productCard)) : h("p", {class: "empty"}, L("none"));
   const secHead = (title, link) => h("div", {class: "sec-h"}, h("h2", {}, title), link ? h("a", {href: link}, L("seeAll") + " ›") : null);
@@ -327,7 +327,7 @@
       h("span", {class: "di-main"}, h("b", {class: "di-name"}, p.name), h("small", {class: "di-cat"}, p.cat.name)),
       h("span", {class: "di-side"}, p.plans.length
         ? [h("small", {}, L("from")), moneyEl(minPrice(p), "di-price")]
-        : [h("span", {class: "di-ask"}, "💬 " + L("ask"))]));
+        : [h("span", {class: "di-ask"}, p.soon ? "⏳ " + L("soon") : "💬 " + L("ask"))]));
   }
   const dir = (items) => items.length ? h("div", {class: "dir"}, items.map(dirItem)) : h("p", {class: "empty"}, L("none"));
   function sorted(items) {
@@ -435,7 +435,7 @@
           h("span", {class: "obuy", role: "cell"}, h("button", {class: "btn", type: "button", disabled: !pl.ok, onclick: () => startOrder(p, pl)},
             webShop() || inTelegram ? L("buyRow") : L("tgOrder"))))));
     };
-    const ask = h("div", {class: "box"}, h("p", {class: "muted", style: "margin:0 0 12px"}, L("noplans")),
+    const ask = h("div", {class: "box"}, h("p", {class: "muted", style: "margin:0 0 12px"}, L(p.soon ? "soonTxt" : "noplans")),
       supportUrl() ? h("a", {class: "btn tg block", href: supportUrl(), target: "_blank", rel: "noopener"}, L("askTg")) : null,
       h("a", {class: "btn ghost block", style: "margin-top:8px", href: "#/support"}, "🎫 " + L("tkT")));
     const sel = h("select", {"aria-label": L("sortBy"), onchange: (e) => { order = e.target.value; drawRows(); }},
@@ -462,11 +462,11 @@
       h("div", {class: "crumbs"}, h("a", {href: "#/"}, L("home")), "›", h("a", {href: `#/c/${p.cat.id}`}, `${p.cat.emoji} ${p.cat.name}`), "›", h("bdi", {}, p.name)),
       h("div", {class: "ph"}, art,
         h("div", {class: "ph-info"}, h("h1", {}, p.name),
-          h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
+          h("div", {class: "badges"}, h("span", {class: "badge-s ok"}, p.soon ? "⏳ " + L("soon") : L("fast")), h("span", {class: "badge-s"}, `${p.cat.emoji} ${p.cat.name}`),
             h("span", {class: "badge-s"}, "🛡️ " + L("t3"))),
           p.plans.length ? h("div", {class: "ph-from"}, h("small", {}, L("from")), moneyEl(minPrice(p))) : null)),
       tabs, panelBox,
-      h("section", {class: "buysteps"}, h("h3", {}, L("buySteps")),
+      p.soon ? null : h("section", {class: "buysteps"}, h("h3", {}, L("buySteps")),
         h("ol", {class: "gsteps"}, ["g1", "g2", "g3", "g4"].map((k) => h("li", {}, L(k)))),
         h("p", {class: "doc-tip"}, L("gNote"))),
       sticky);
